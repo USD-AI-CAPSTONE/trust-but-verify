@@ -21,4 +21,27 @@ python -m tbv.data.pdf_parse      # pages.jsonl + chunks.jsonl -> data/interim/f
 - `chunks.jsonl`: 300-word windows with 50-word overlap, never crossing a page: `chunk_id`, `doc_name`, `page`, `text`, `n_words`.
 - `page` is 0-indexed, the same as FinanceBench's `evidence_page_num`.
 
+## Full filing corpus (distractors + synthetic source)
+
+```bash
+python -m tbv.data.financebench --all-pdfs           # all 361 metadata rows -> 360 unique PDFs (~670 MB)
+python -m tbv.data.pdf_parse --out data/interim/filings
+```
+
+## RAGTruth
+
+```bash
+python -m tbv.data.ragtruth   # -> data/processed/ragtruth.jsonl
+```
+
+Drops refusals and truncated responses, merges overlapping spans and adds a `val` split of 10% of train source prompts. Fields: `id`, `source_id`, `task_type`, `source`, `model`, `split`, `context`, `response`, `spans` (`start`, `end`, `label_type`, `text`; character offsets into `response`).
+
+## Synthetic finance errors
+
+```bash
+python -m tbv.data.synthetic_errors   # -> data/processed/synthetic_finance.jsonl
+```
+
+Sentences with numbers from the 276 non-evaluation filings, about 38% with one planted error (`year_shift`, `unit_swap`, `number_change`, `percent_change`, `entity_swap`, `direction_flip`). Same fields as RAGTruth plus `doc_name`, `company`, `page`, `error_type`. Split by company.
+
 EDGAR requires a descriptive User-Agent header (name and email) on automated requests.
