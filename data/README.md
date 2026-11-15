@@ -67,4 +67,13 @@ python -m tbv.retrieval.rerank --run data/processed/retrieval/bge_shared.jsonl -
 zip -r tbv-data.zip data/raw/financebench/*.jsonl data/interim/*/chunks.jsonl data/processed/*.jsonl data/processed/retrieval/bm25_*.jsonl
 ```
 
+## Fact-checker stage 1 (GPU)
+
+```bash
+python -m tbv.checker.train --out models/checker_stage1      # ModernBERT-base on data/processed/ragtruth.jsonl
+python -m tbv.checker.train --limit 40 --epochs 1 --max-length 1024 --out /tmp/smoke   # quick check on any machine
+```
+
+Writes the best checkpoint to `models/checker_stage1/final` and val/test token- and example-level precision, recall and F1 to `models/checker_stage1/metrics.json`. `kaggle/checker_stage1_ragtruth.ipynb` runs it on a Kaggle T4.
+
 EDGAR requires a descriptive User-Agent header (name and email) on automated requests.
