@@ -1,6 +1,6 @@
 # Trust but Verify: Detecting Hallucinated Numbers in Financial Question Answering
 
-AAI-590 Capstone, University of San Diego. Team: Kiran Joseph, Paul Kollanoor, Rahul Pawar.
+AAI-590 Capstone, University of San Diego. Team: Kiran Joseph, Paul Ittoopunny, Rahul Pawar.
 
 A retrieval-augmented assistant that answers questions about SEC 10-K / 10-Q filings with page citations, and a fine-tuned token-level fact-checker that flags answer spans (especially numbers) not supported by the retrieved filing text.
 

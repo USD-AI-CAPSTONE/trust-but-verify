@@ -44,4 +44,14 @@ python -m tbv.data.synthetic_errors   # -> data/processed/synthetic_finance.json
 
 Sentences with numbers from the 276 non-evaluation filings, about 38% with one planted error (`year_shift`, `unit_swap`, `number_change`, `percent_change`, `entity_swap`, `direction_flip`). Same fields as RAGTruth plus `doc_name`, `company`, `page`, `error_type`. Split by company.
 
+## BM25 retrieval baseline
+
+```bash
+python -m tbv.retrieval.bm25 --scope doc      # search only the question's own filing
+python -m tbv.retrieval.bm25 --scope shared   # search all 84 evaluation filings
+python -m tbv.retrieval.bm25 --scope shared --chunks data/interim/filings/chunks.jsonl --out data/processed/retrieval/bm25_full.jsonl
+```
+
+Writes the top 20 chunks per question (`financebench_id`, `scope`, `hits`: `chunk_id`, `doc_name`, `page`, `score`) to `data/processed/retrieval/`. `tbv.evaluation.retrieval.score` computes recall@k and MRR against the gold evidence pages; see `notebooks/04_bm25_baseline.ipynb`.
+
 EDGAR requires a descriptive User-Agent header (name and email) on automated requests.
