@@ -5,12 +5,9 @@ from pathlib import Path
 
 from rank_bm25 import BM25Okapi
 
+from tbv.io import read_jsonl
+
 TOKEN = re.compile(r"[a-z0-9]+(?:\.[0-9]+)?")
-
-
-def read_jsonl(path):
-    with open(path) as f:
-        return [json.loads(line) for line in f if line.strip()]
 
 
 def tokenize(text):

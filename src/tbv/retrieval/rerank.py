@@ -5,7 +5,7 @@ from pathlib import Path
 import torch
 from sentence_transformers import CrossEncoder
 
-from tbv.retrieval.bm25 import read_jsonl
+from tbv.io import read_jsonl
 
 
 def rerank(questions, chunks, run, model_name="BAAI/bge-reranker-base", top_n=50, batch_size=16):

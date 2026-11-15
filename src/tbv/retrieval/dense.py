@@ -6,7 +6,7 @@ import numpy as np
 import torch
 from sentence_transformers import SentenceTransformer
 
-from tbv.retrieval.bm25 import read_jsonl
+from tbv.io import read_jsonl
 
 BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
