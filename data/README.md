@@ -54,4 +54,17 @@ python -m tbv.retrieval.bm25 --scope shared --chunks data/interim/filings/chunks
 
 Writes the top 20 chunks per question (`financebench_id`, `scope`, `hits`: `chunk_id`, `doc_name`, `page`, `score`) to `data/processed/retrieval/`. `tbv.evaluation.retrieval.score` computes recall@k and MRR against the gold evidence pages; see `notebooks/04_bm25_baseline.ipynb`.
 
+## Dense retrieval and re-ranking (GPU)
+
+```bash
+python -m tbv.retrieval.dense --scope shared --cache data/interim/embeddings/bge-base_financebench.npy --out data/processed/retrieval/bge_shared.jsonl
+python -m tbv.retrieval.rerank --run data/processed/retrieval/bge_shared.jsonl --out data/processed/retrieval/bge_rerank_shared.jsonl
+```
+
+`kaggle/retrieval_dense_rerank.ipynb` runs all three scopes on a Kaggle T4. It expects a private Kaggle dataset built from the files listed below and a `GITHUB_TOKEN` secret:
+
+```bash
+zip -r tbv-data.zip data/raw/financebench/*.jsonl data/interim/*/chunks.jsonl data/processed/*.jsonl data/processed/retrieval/bm25_*.jsonl
+```
+
 EDGAR requires a descriptive User-Agent header (name and email) on automated requests.

@@ -24,6 +24,7 @@ data/
   interim/      parsed / partially cleaned (not committed)
   processed/    final model-ready files (not committed)
 notebooks/      EDA and experiments, numbered: 01_financebench_eda.ipynb
+kaggle/         GPU notebooks to run on Kaggle (clone this repo, write run files for download)
 src/tbv/
   data/         download, PDF parsing, chunking, synthetic error generation
   retrieval/    BM25, dense retriever, fine-tuning, reranker
