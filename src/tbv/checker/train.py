@@ -111,7 +111,8 @@ def main():
     trainer = Trainer(model=model, args=training_args, train_dataset=data["train"], eval_dataset=data["val"],
                       data_collator=DataCollatorForTokenClassification(tokenizer),
                       compute_metrics=compute_metrics, preprocess_logits_for_metrics=argmax_logits)
-    trainer.train()
+    resume = any(Path(args.out).glob("checkpoint-*"))
+    trainer.train(resume_from_checkpoint=resume or None)
 
     results = {"val": trainer.evaluate(data["val"], metric_key_prefix="val"),
                "test": trainer.evaluate(data["test"], metric_key_prefix="test"),
