@@ -41,7 +41,8 @@ def parse(reply):
         items = json.loads(match.group()) if match else []
     except json.JSONDecodeError:
         return []
-    return [i for i in items if isinstance(i, dict) and str(i.get("question", "")).strip() and str(i.get("answer", "")).strip()]
+    return [i for i in items if isinstance(i, dict) and isinstance(i.get("question"), str) and isinstance(i.get("answer"), str)
+            and i["question"].strip() and i["answer"].strip()]
 
 
 def main():
