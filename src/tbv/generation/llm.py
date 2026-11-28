@@ -1,0 +1,30 @@
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
+
+
+def load_llm(name=DEFAULT_MODEL, load_in_4bit=True):
+    tokenizer = AutoTokenizer.from_pretrained(name, padding_side="left")
+    kwargs = {"device_map": "auto"}
+    if load_in_4bit:
+        kwargs["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                                           bnb_4bit_compute_dtype=torch.float16)
+    else:
+        kwargs["dtype"] = torch.float16
+    model = AutoModelForCausalLM.from_pretrained(name, **kwargs)
+    model.eval()
+    return model, tokenizer
+
+
+@torch.no_grad()
+def generate(model, tokenizer, messages, max_new_tokens=300, batch_size=8):
+    """Greedy-decode one reply per chat (a list of {role, content} dicts)."""
+    prompts = [tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=True) for m in messages]
+    replies = []
+    for i in range(0, len(prompts), batch_size):
+        batch = tokenizer(prompts[i:i + batch_size], return_tensors="pt", padding=True).to(model.device)
+        out = model.generate(**batch, max_new_tokens=max_new_tokens, do_sample=False,
+                             pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id)
+        replies += tokenizer.batch_decode(out[:, batch["input_ids"].shape[1]:], skip_special_tokens=True)
+    return [r.strip() for r in replies]
