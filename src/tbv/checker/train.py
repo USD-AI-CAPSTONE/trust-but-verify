@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -96,7 +97,7 @@ def main():
         per_device_train_batch_size=args.batch_size,
         per_device_eval_batch_size=args.batch_size,
         gradient_accumulation_steps=args.grad_accum,
-        warmup_ratio=0.1,
+        warmup_steps=math.ceil(math.ceil(len(data["train"]) / (args.batch_size * args.grad_accum)) * args.epochs * 0.1),
         weight_decay=0.01,
         eval_strategy="epoch",
         save_strategy="epoch",

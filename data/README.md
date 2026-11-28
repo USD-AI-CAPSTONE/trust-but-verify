@@ -76,4 +76,37 @@ python -m tbv.checker.train --limit 40 --epochs 1 --max-length 1024 --out /tmp/s
 
 Writes the best checkpoint to `models/checker_stage1/final` and val/test token- and example-level precision, recall and F1 to `models/checker_stage1/metrics.json`. `kaggle/checker_stage1_ragtruth.ipynb` runs it on a Kaggle T4.
 
+## Answer generation and retriever training questions (GPU)
+
+```bash
+python -m tbv.generation.answer --run data/processed/retrieval/bge_rerank_full.jsonl --out data/processed/answers/qwen7b_bge_rerank_full.jsonl
+python -m tbv.generation.gen_queries --out data/processed/retriever_train_queries.jsonl   # add --shard i --num-shards n to split across GPUs
+```
+
+Qwen2.5-7B-Instruct in 4-bit (needs `bitsandbytes` and a CUDA GPU). `colab/answer_financebench.ipynb` and `kaggle/gen_retriever_queries.ipynb` run them.
+
+## Retriever fine-tuning (GPU)
+
+```bash
+python -m tbv.retrieval.finetune --queries data/processed/retriever_train_queries.jsonl --out models/retriever
+python -m tbv.retrieval.dense --model models/retriever/final --scope shared --cache data/interim/embeddings/ft_financebench.npy --out data/processed/retrieval/ft_shared.jsonl
+```
+
+Mines three hard negatives per question with the base model (same company other filing, same-sector peer, same filing other page; chunks containing the answer are skipped), trains with the cached multiple negatives ranking loss and keeps the epoch with the best validation accuracy@10 on held-out companies. `colab/retriever_finetune.ipynb` runs training and the FinanceBench scoring.
+
+## Number-matching baseline checker
+
+```bash
+python -m tbv.checker.number_match --data data/processed/synthetic_finance.jsonl --split val --out data/processed/checker/number_match_synthetic_val.json
+```
+
+## Hand-labelled test set
+
+```bash
+python -m tbv.evaluation.labelling export --answers data/processed/answers/qwen7b_bge_rerank_full.jsonl --out labels_blank.csv
+python -m tbv.evaluation.labelling merge --answers data/processed/answers/qwen7b_bge_rerank_full.jsonl --labels labels_kiran.csv --out data/processed/labels/kiran.jsonl
+```
+
+`export` also writes the labelling guide next to the sheet. `merge` turns each copied phrase into a character span and lists rows to check.
+
 EDGAR requires a descriptive User-Agent header (name and email) on automated requests.

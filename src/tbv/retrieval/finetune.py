@@ -1,0 +1,137 @@
+import argparse
+import json
+import math
+import random
+import re
+from pathlib import Path
+
+import numpy as np
+import torch
+from datasets import Dataset
+from sentence_transformers import SentenceTransformerTrainer, SentenceTransformerTrainingArguments
+from sentence_transformers.evaluation import InformationRetrievalEvaluator
+from sentence_transformers.losses import CachedMultipleNegativesRankingLoss
+from sentence_transformers.training_args import BatchSamplers
+
+from tbv.io import read_jsonl
+from tbv.retrieval.dense import BGE_QUERY_PREFIX, embed_chunks, load_model
+
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+KINDS = ("same_company", "same_sector", "same_filing")
+
+
+def answer_keys(answer):
+    """Strings whose presence in a chunk suggests it also answers the question (consecutive filings repeat figures)."""
+    nums = {n.replace(",", "").rstrip(".") for n in NUMBER.findall(answer)}
+    nums = {n for n in nums if len(n.replace(".", "")) >= 3}
+    return nums or ({answer.lower()} if len(answer) <= 60 else set())
+
+
+def contains_answer(text, keys):
+    flat = text.replace(",", "").lower()
+    return any(k in flat for k in keys)
+
+
+def mine_negatives(queries, chunks, emb, model, info, top=300, batch=256):
+    """For each query pick the highest-scoring chunk from (a) another filing of the same company,
+    (b) another company in the same sector and (c) another page of the same filing; fall back to any other filing."""
+    index = {c["chunk_id"]: i for i, c in enumerate(chunks)}
+    doc = np.array([c["doc_name"] for c in chunks])
+    page = np.array([c["page"] for c in chunks])
+    company = np.array([info[d]["company"] for d in doc])
+    sector = np.array([info[d]["gics_sector"] for d in doc])
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    E = torch.from_numpy(emb).to(device)
+    qv = model.encode([BGE_QUERY_PREFIX + q["question"] for q in queries], normalize_embeddings=True,
+                      convert_to_tensor=True, batch_size=64).to(E.dtype)
+    rows = []
+    for s in range(0, len(queries), batch):
+        top_idx = (qv[s:s + batch] @ E.T).topk(top, dim=1).indices.cpu().numpy()
+        for q, cand in zip(queries[s:s + batch], top_idx):
+            pos = index[q["chunk_id"]]
+            keys = answer_keys(q["answer"])
+            ok = [i for i in cand if not (doc[i] == doc[pos] and page[i] == page[pos])
+                  and not contains_answer(chunks[i]["text"], keys)]
+            picks = {
+                "same_company": next((i for i in ok if company[i] == company[pos] and doc[i] != doc[pos]), None),
+                "same_sector": next((i for i in ok if sector[i] == sector[pos] and company[i] != company[pos]), None),
+                "same_filing": next((i for i in ok if doc[i] == doc[pos]), None),
+            }
+            fallback = iter(i for i in ok if doc[i] != doc[pos] and i not in picks.values())
+            negs = [p if p is not None else next(fallback, None) for p in picks.values()]
+            if None in negs:
+                continue
+            rows.append({"anchor": BGE_QUERY_PREFIX + q["question"], "positive": chunks[pos]["text"],
+                         **{f"negative_{k + 1}": chunks[n]["text"] for k, n in enumerate(negs)},
+                         "found": [p is not None for p in picks.values()]})
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Fine-tune the dense retriever on generated questions with mined hard negatives.")
+    parser.add_argument("--queries", default="data/processed/retriever_train_queries.jsonl")
+    parser.add_argument("--chunks", default="data/interim/filings/chunks.jsonl")
+    parser.add_argument("--docs", default="data/raw/financebench/financebench_document_information.jsonl")
+    parser.add_argument("--emb", default="data/interim/embeddings/bge-base_filings.npy", help="base-model chunk embeddings (.npy)")
+    parser.add_argument("--model", default="BAAI/bge-base-en-v1.5")
+    parser.add_argument("--out", default="models/retriever")
+    parser.add_argument("--epochs", type=float, default=1)
+    parser.add_argument("--lr", type=float, default=2e-5)
+    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--mini-batch-size", type=int, default=16)
+    parser.add_argument("--val-frac", type=float, default=0.1)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+
+    info = {d["doc_name"]: d for d in read_jsonl(args.docs)}
+    chunks = read_jsonl(args.chunks)
+    queries = read_jsonl(args.queries)
+    model = load_model(args.model)
+    emb = embed_chunks(model, chunks, args.emb)
+
+    companies = sorted({q["company"] for q in queries})
+    val_companies = set(random.Random(args.seed).sample(companies, max(1, round(len(companies) * args.val_frac))))
+    train_q = [q for q in queries if q["company"] not in val_companies]
+    val_q = [q for q in queries if q["company"] in val_companies]
+
+    rows = mine_negatives(train_q, chunks, emb, model, info)
+    found = np.array([r.pop("found") for r in rows])
+    print(f"{len(rows)}/{len(train_q)} training questions kept; share of negatives found per kind:",
+          dict(zip(KINDS, found.mean(axis=0).round(3).tolist())))
+    train = Dataset.from_list(rows)
+
+    val_docs = {q["doc_name"] for q in val_q}
+    corpus = {c["chunk_id"]: c["text"] for c in chunks if c["doc_name"] in val_docs}
+    pages = {}
+    for c in chunks:
+        if c["doc_name"] in val_docs:
+            pages.setdefault((c["doc_name"], c["page"]), set()).add(c["chunk_id"])
+    evaluator = InformationRetrievalEvaluator(
+        queries={q["query_id"]: BGE_QUERY_PREFIX + q["question"] for q in val_q}, corpus=corpus,
+        relevant_docs={q["query_id"]: pages[(q["doc_name"], q["page"])] for q in val_q},
+        accuracy_at_k=[1, 5, 10], precision_recall_at_k=[10], mrr_at_k=[10], ndcg_at_k=[10], map_at_k=[10],
+        name="val", show_progress_bar=False)
+    print(f"validation: {len(val_q)} questions from {sorted(val_companies)}, corpus {len(corpus)} chunks")
+    baseline = evaluator(model)
+
+    model.float()
+    training_args = SentenceTransformerTrainingArguments(
+        output_dir=args.out, num_train_epochs=args.epochs, learning_rate=args.lr, per_device_train_batch_size=args.batch_size,
+        warmup_steps=math.ceil(math.ceil(len(rows) / args.batch_size) * args.epochs * 0.1), weight_decay=0.01, fp16=torch.cuda.is_available(), batch_sampler=BatchSamplers.NO_DUPLICATES,
+        eval_strategy="epoch", save_strategy="epoch", save_total_limit=1, load_best_model_at_end=True,
+        metric_for_best_model="eval_val_cosine_accuracy@10", logging_steps=20, report_to="none", seed=args.seed)
+    loss = CachedMultipleNegativesRankingLoss(model, scale=20.0, mini_batch_size=args.mini_batch_size)
+    trainer = SentenceTransformerTrainer(model=model, args=training_args, train_dataset=train, loss=loss, evaluator=evaluator)
+    trainer.train()
+
+    final = Path(args.out) / "final"
+    model.save(str(final))
+    results = {"baseline": baseline, "finetuned": evaluator(model), "n_train": len(rows), "n_val": len(val_q),
+               "val_companies": sorted(val_companies), "negatives_found": dict(zip(KINDS, found.mean(axis=0).tolist())),
+               "args": vars(args)}
+    (Path(args.out) / "metrics.json").write_text(json.dumps(results, indent=2))
+    print(json.dumps({k: results[k] for k in ("baseline", "finetuned")}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
