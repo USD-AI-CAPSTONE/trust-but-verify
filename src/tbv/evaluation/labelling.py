@@ -9,7 +9,7 @@ COLUMNS = ["financebench_id", "question", "gold_answer", "response", "verdict", 
 VERDICTS = {"supported", "hallucinated", "refused"}
 GUIDE = """Labelling guide (one row per answer):
 - Read the RESPONSE against the CONTEXT only (the retrieved excerpts), not against the gold answer or your own knowledge.
-- verdict: supported = every claim is backed by the context; hallucinated = at least one claim is not; refused = the model says the information is not available.
+- verdict: supported = every claim is backed by the context; hallucinated = at least one claim is not; refused = the model says the information is not available and makes no unsupported claim (if it says "not available" but then guesses a number, that is hallucinated).
 - unsupported_phrases: copy each unsupported phrase exactly as it appears in the response, separated by || . Keep phrases short: the wrong number with its unit (e.g. "$1.7 billion"), a wrong year, a wrong company, or a wrong direction word.
 - A number is supported if the context states it, or it follows from context numbers by a simple calculation that the response shows.
 - notes: anything unclear. Label independently; do not compare with your teammate before both are done."""
@@ -26,6 +26,15 @@ def export(answers_path, out_path):
     print(f"{len(rows)} answers -> {out_path}")
 
 
+def tool(answers_path, out_path):
+    rows = [{"id": r["financebench_id"], "doc": r["doc_name"].replace("_", " "), "question": r["question"], "response": r["response"], "context": r["context"]}
+            for r in read_jsonl(answers_path)]
+    template = (Path(__file__).parent / "labelling_tool.html").read_text()
+    data = json.dumps(rows).replace("</", "<\\/")
+    Path(out_path).write_text(template.replace("/*DATA*/null", data))
+    print(f"{len(rows)} answers -> {out_path}")
+
+
 def load_labels(answers_path, labels_path):
     """Join one annotator's sheet back to the answers; phrases become character spans in the response."""
     answers = {r["financebench_id"]: r for r in read_jsonl(answers_path)}
@@ -37,7 +46,10 @@ def load_labels(answers_path, labels_path):
             if verdict not in VERDICTS:
                 problems.append((lab["financebench_id"], f"verdict '{lab['verdict']}'"))
             spans = []
-            for phrase in filter(None, (p.strip() for p in lab["unsupported_phrases"].split("||"))):
+            offsets = json.loads(lab.get("spans") or "[]")
+            for start, end in offsets:
+                spans.append({"start": start, "end": end, "label_type": "human", "text": r["response"][start:end]})
+            for phrase in [] if offsets else filter(None, (p.strip() for p in lab["unsupported_phrases"].split("||"))):
                 start = r["response"].find(phrase)
                 if start < 0:
                     problems.append((lab["financebench_id"], f"phrase not found: {phrase!r}"))
@@ -55,6 +67,9 @@ def main():
     e = sub.add_parser("export")
     e.add_argument("--answers", required=True)
     e.add_argument("--out", required=True)
+    t = sub.add_parser("tool", help="Write a self-contained HTML labelling page")
+    t.add_argument("--answers", required=True)
+    t.add_argument("--out", required=True)
     m = sub.add_parser("merge")
     m.add_argument("--answers", required=True)
     m.add_argument("--labels", required=True, help="CSV filled in by one annotator")
@@ -62,6 +77,9 @@ def main():
     args = parser.parse_args()
     if args.cmd == "export":
         export(args.answers, args.out)
+        return
+    if args.cmd == "tool":
+        tool(args.answers, args.out)
         return
     rows, problems = load_labels(args.answers, args.labels)
     for p in problems:

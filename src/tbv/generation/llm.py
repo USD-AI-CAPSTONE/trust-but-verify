@@ -6,12 +6,13 @@ DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
 
 def load_llm(name=DEFAULT_MODEL, load_in_4bit=True):
     tokenizer = AutoTokenizer.from_pretrained(name, padding_side="left")
+    dtype = torch.bfloat16 if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else torch.float16
     kwargs = {"device_map": "auto"}
     if load_in_4bit:
         kwargs["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
-                                                           bnb_4bit_compute_dtype=torch.float16)
+                                                           bnb_4bit_compute_dtype=dtype)
     else:
-        kwargs["dtype"] = torch.float16
+        kwargs["dtype"] = dtype
     model = AutoModelForCausalLM.from_pretrained(name, **kwargs)
     model.eval()
     return model, tokenizer
