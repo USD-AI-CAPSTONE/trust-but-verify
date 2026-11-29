@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from datasets import Dataset
-from sentence_transformers import SentenceTransformerTrainer, SentenceTransformerTrainingArguments
+from sentence_transformers import CrossEncoder, SentenceTransformerTrainer, SentenceTransformerTrainingArguments
 from sentence_transformers.evaluation import InformationRetrievalEvaluator
 from sentence_transformers.losses import CachedMultipleNegativesRankingLoss
 from sentence_transformers.training_args import BatchSamplers
@@ -32,9 +32,10 @@ def contains_answer(text, keys):
     return any(k in flat for k in keys)
 
 
-def mine_negatives(queries, chunks, emb, model, info, top=300, batch=256):
+def mine_negatives(queries, chunks, emb, model, info, kinds=KINDS, reranker=None, margin=1.0, top=300, batch=256):
     """For each query pick the highest-scoring chunk from (a) another filing of the same company,
-    (b) another company in the same sector and (c) another page of the same filing; fall back to any other filing."""
+    (b) another company in the same sector and (c) another page of the same filing; fall back to any other filing.
+    With a reranker, skip candidates the cross-encoder scores within `margin` of the positive (likely false negatives)."""
     index = {c["chunk_id"]: i for i, c in enumerate(chunks)}
     doc = np.array([c["doc_name"] for c in chunks])
     page = np.array([c["page"] for c in chunks])
@@ -52,11 +53,18 @@ def mine_negatives(queries, chunks, emb, model, info, top=300, batch=256):
             keys = answer_keys(q["answer"])
             ok = [i for i in cand if not (doc[i] == doc[pos] and page[i] == page[pos])
                   and not contains_answer(chunks[i]["text"], keys)]
-            picks = {
-                "same_company": next((i for i in ok if company[i] == company[pos] and doc[i] != doc[pos]), None),
-                "same_sector": next((i for i in ok if sector[i] == sector[pos] and company[i] != company[pos]), None),
-                "same_filing": next((i for i in ok if doc[i] == doc[pos]), None),
+            if reranker is not None:
+                ok = ok[:30]
+                probs = reranker.predict([(q["question"], chunks[i]["text"]) for i in [pos] + ok], batch_size=32,
+                                         show_progress_bar=False).clip(1e-6, 1 - 1e-6)
+                scores = np.log(probs / (1 - probs))
+                ok = [i for i, sc in zip(ok, scores[1:]) if sc < scores[0] - margin]
+            rule = {
+                "same_company": lambda i: company[i] == company[pos] and doc[i] != doc[pos],
+                "same_sector": lambda i: sector[i] == sector[pos] and company[i] != company[pos],
+                "same_filing": lambda i: doc[i] == doc[pos],
             }
+            picks = {k: next((i for i in ok if rule[k](i)), None) for k in kinds}
             fallback = iter(i for i in ok if doc[i] != doc[pos] and i not in picks.values())
             negs = [p if p is not None else next(fallback, None) for p in picks.values()]
             if None in negs:
@@ -81,7 +89,13 @@ def main():
     parser.add_argument("--mini-batch-size", type=int, default=16)
     parser.add_argument("--val-frac", type=float, default=0.1)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--negatives", default=",".join(KINDS),
+                        help="comma-separated hard-negative kinds to mine; empty for in-batch negatives only")
+    parser.add_argument("--reranker", default=None, help="cross-encoder used to drop likely false negatives, e.g. BAAI/bge-reranker-base")
+    parser.add_argument("--margin", type=float, default=1.0, help="a negative must score this far below the positive (cross-encoder logits)")
     args = parser.parse_args()
+    kinds = tuple(k for k in args.negatives.split(",") if k)
+    assert set(kinds) <= set(KINDS), kinds
 
     info = {d["doc_name"]: d for d in read_jsonl(args.docs)}
     chunks = read_jsonl(args.chunks)
@@ -94,10 +108,16 @@ def main():
     train_q = [q for q in queries if q["company"] not in val_companies]
     val_q = [q for q in queries if q["company"] in val_companies]
 
-    rows = mine_negatives(train_q, chunks, emb, model, info)
-    found = np.array([r.pop("found") for r in rows])
-    print(f"{len(rows)}/{len(train_q)} training questions kept; share of negatives found per kind:",
-          dict(zip(KINDS, found.mean(axis=0).round(3).tolist())))
+    if kinds:
+        reranker = CrossEncoder(args.reranker) if args.reranker else None
+        rows = mine_negatives(train_q, chunks, emb, model, info, kinds, reranker, args.margin)
+        found = np.array([r.pop("found") for r in rows])
+        negatives_found = dict(zip(kinds, found.mean(axis=0).round(3).tolist()))
+    else:
+        index = {c["chunk_id"]: c for c in chunks}
+        rows = [{"anchor": BGE_QUERY_PREFIX + q["question"], "positive": index[q["chunk_id"]]["text"]} for q in train_q]
+        negatives_found = {}
+    print(f"{len(rows)}/{len(train_q)} training questions kept; share of negatives found per kind:", negatives_found)
     train = Dataset.from_list(rows)
 
     val_docs = {q["doc_name"] for q in val_q}
@@ -127,7 +147,7 @@ def main():
     final = Path(args.out) / "final"
     model.save(str(final))
     results = {"baseline": baseline, "finetuned": evaluator(model), "n_train": len(rows), "n_val": len(val_q),
-               "val_companies": sorted(val_companies), "negatives_found": dict(zip(KINDS, found.mean(axis=0).tolist())),
+               "val_companies": sorted(val_companies), "negatives_found": negatives_found,
                "args": vars(args)}
     (Path(args.out) / "metrics.json").write_text(json.dumps(results, indent=2))
     print(json.dumps({k: results[k] for k in ("baseline", "finetuned")}, indent=2))
