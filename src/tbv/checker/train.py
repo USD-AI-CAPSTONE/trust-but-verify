@@ -1,6 +1,7 @@
 import argparse
 import json
 import math
+import random
 from pathlib import Path
 
 import numpy as np
@@ -69,10 +70,30 @@ def argmax_logits(logits, labels):
     return logits.argmax(dim=-1)
 
 
+def load_splits(specs, limit=None, seed=42):
+    """Each spec is `path` or `path:N` (keep a random N of that file's training rows). The first file's val split
+    selects the best epoch; every file's val/test splits are reported."""
+    train, evals = [], {}
+    for i, spec in enumerate(specs):
+        path, _, n = spec.partition(":")
+        rows = read_jsonl(path)
+        part = [r for r in rows if r["split"] == "train"]
+        if n:
+            part = random.Random(seed).sample(part, min(int(n), len(part)))
+        train += part[:limit]
+        for split in ("val", "test"):
+            rs = [r for r in rows if r["split"] == split][:limit]
+            if rs:
+                evals[split if i == 0 else f"{Path(path).stem}_{split}"] = rs
+    return train, evals
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Train a token-level hallucination detector (stage 1: RAGTruth).")
-    parser.add_argument("--data", default="data/processed/ragtruth.jsonl")
-    parser.add_argument("--model", default="answerdotai/ModernBERT-base")
+    parser = argparse.ArgumentParser(description="Train a token-level hallucination detector "
+                                                 "(stage 1: RAGTruth; stage 2: continue on synthetic finance + a RAGTruth sample).")
+    parser.add_argument("--data", nargs="+", default=["data/processed/ragtruth.jsonl"],
+                        help="jsonl files, each optionally `path:N` to sample N training rows; the first file's val split picks the best epoch")
+    parser.add_argument("--model", default="answerdotai/ModernBERT-base", help="base model or a stage-1 checkpoint to continue from")
     parser.add_argument("--out", default="models/checker_stage1")
     parser.add_argument("--max-length", type=int, default=4096)
     parser.add_argument("--epochs", type=float, default=3)
@@ -83,9 +104,9 @@ def main():
     args = parser.parse_args()
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
-    rows = read_jsonl(args.data)
-    splits = {s: [r for r in rows if r["split"] == s][:args.limit] for s in ("train", "val", "test")}
-    data = {s: TokenDataset([encode(tokenizer, r, args.max_length) for r in rs]) for s, rs in splits.items()}
+    train, evals = load_splits(args.data, args.limit)
+    data = {"train": TokenDataset([encode(tokenizer, r, args.max_length) for r in train]),
+            **{s: TokenDataset([encode(tokenizer, r, args.max_length) for r in rs]) for s, rs in evals.items()}}
     print({s: len(d) for s, d in data.items()})
 
     model = AutoModelForTokenClassification.from_pretrained(
@@ -115,9 +136,8 @@ def main():
     resume = any(Path(args.out).glob("checkpoint-*"))
     trainer.train(resume_from_checkpoint=resume or None)
 
-    results = {"val": trainer.evaluate(data["val"], metric_key_prefix="val"),
-               "test": trainer.evaluate(data["test"], metric_key_prefix="test"),
-               "args": vars(args)}
+    results = {s: trainer.evaluate(data[s], metric_key_prefix=s) for s in evals}
+    results["args"] = vars(args)
     final = Path(args.out) / "final"
     trainer.save_model(final)
     tokenizer.save_pretrained(final)
