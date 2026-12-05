@@ -67,7 +67,7 @@ def main():
     parser.add_argument("--max-length", type=int, default=4096)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--limit", type=int, default=None)
-    parser.add_argument("--out", default=None, help="write metrics here (.json); predictions go next to it (.predictions.jsonl)")
+    parser.add_argument("--out", default=None, help="write metrics here (.json); predictions at threshold 0.5 (or the first threshold) go next to it (.predictions.jsonl)")
     args = parser.parse_args()
 
     rows = [r for r in read_jsonl(args.data) if args.split == "all" or r["split"] == args.split][:args.limit]
@@ -93,9 +93,9 @@ def main():
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(results, indent=2))
-        first = next(iter(predictions.values()))
+        saved = predictions.get(0.5, next(iter(predictions.values())))
         with open(Path(args.out).with_suffix(".predictions.jsonl"), "w") as f:
-            for r, p in zip(rows, first):
+            for r, p in zip(rows, saved):
                 f.write(json.dumps({"id": r.get("id", r.get("financebench_id")), "response": r["response"],
                                     "gold": r["spans"], "predicted": p}) + "\n")
 

@@ -1,0 +1,91 @@
+{
+  "best_global_step": 130,
+  "best_metric": 0.6974248927038627,
+  "best_model_checkpoint": "/content/drive/MyDrive/capstone_data/retriever/ft_inbatch/checkpoint-130",
+  "epoch": 1.0,
+  "eval_steps": 500,
+  "global_step": 130,
+  "is_hyper_param_search": false,
+  "is_local_process_zero": true,
+  "is_world_process_zero": true,
+  "log_history": [
+    {
+      "epoch": 0.15384615384615385,
+      "grad_norm": 5.03762674331665,
+      "learning_rate": 1.8974358974358975e-05,
+      "loss": 0.7695458889007568,
+      "step": 20
+    },
+    {
+      "epoch": 0.3076923076923077,
+      "grad_norm": 5.031957626342773,
+      "learning_rate": 1.555555555555556e-05,
+      "loss": 0.35152132511138917,
+      "step": 40
+    },
+    {
+      "epoch": 0.46153846153846156,
+      "grad_norm": 4.5613017082214355,
+      "learning_rate": 1.2136752136752137e-05,
+      "loss": 0.2809824228286743,
+      "step": 60
+    },
+    {
+      "epoch": 0.6153846153846154,
+      "grad_norm": 4.334569931030273,
+      "learning_rate": 8.717948717948719e-06,
+      "loss": 0.25019330978393556,
+      "step": 80
+    },
+    {
+      "epoch": 0.7692307692307693,
+      "grad_norm": 2.3738157749176025,
+      "learning_rate": 5.2991452991453e-06,
+      "loss": 0.1911897301673889,
+      "step": 100
+    },
+    {
+      "epoch": 0.9230769230769231,
+      "grad_norm": 2.563821792602539,
+      "learning_rate": 1.8803418803418804e-06,
+      "loss": 0.1927936553955078,
+      "step": 120
+    },
+    {
+      "epoch": 1.0,
+      "eval_runtime": 32.0647,
+      "eval_samples_per_second": 0.0,
+      "eval_steps_per_second": 0.0,
+      "eval_val_cosine_accuracy@1": 0.2982832618025751,
+      "eval_val_cosine_accuracy@10": 0.6974248927038627,
+      "eval_val_cosine_accuracy@5": 0.592274678111588,
+      "eval_val_cosine_map@10": 0.2338624622476554,
+      "eval_val_cosine_mrr@10": 0.42214983990735055,
+      "eval_val_cosine_ndcg@10": 0.32478175719516444,
+      "eval_val_cosine_precision@10": 0.09034334763948498,
+      "eval_val_cosine_recall@10": 0.40225321888412013,
+      "step": 130
+    }
+  ],
+  "logging_steps": 20,
+  "max_steps": 130,
+  "num_input_tokens_seen": 0,
+  "num_train_epochs": 1,
+  "save_steps": 500,
+  "stateful_callbacks": {
+    "TrainerControl": {
+      "args": {
+        "should_epoch_stop": false,
+        "should_evaluate": false,
+        "should_log": false,
+        "should_save": true,
+        "should_training_stop": true
+      },
+      "attributes": {}
+    }
+  },
+  "total_flos": 0.0,
+  "train_batch_size": 32,
+  "trial_name": null,
+  "trial_params": null
+}

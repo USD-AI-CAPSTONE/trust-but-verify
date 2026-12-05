@@ -1,0 +1,66 @@
+{
+  "n": 150,
+  "verdicts": {
+    "hallucinated": 54,
+    "supported": 40,
+    "refused": 56
+  },
+  "number_match": {
+    "flagged_hallucinated": 18,
+    "flagged_supported": 8,
+    "flagged_refused": 2,
+    "numeric_spans": {
+      "in_context": {
+        "total": 51,
+        "caught": 1
+      },
+      "absent": {
+        "total": 27,
+        "caught": 18
+      }
+    },
+    "example_f1": 0.43902439024390244
+  },
+  "stage1": {
+    "flagged_hallucinated": 46,
+    "flagged_supported": 24,
+    "flagged_refused": 34,
+    "numeric_spans": {
+      "in_context": {
+        "total": 51,
+        "caught": 21
+      },
+      "absent": {
+        "total": 27,
+        "caught": 24
+      }
+    },
+    "example_f1": 0.5822784810126582
+  },
+  "stage2": {
+    "flagged_hallucinated": 41,
+    "flagged_supported": 23,
+    "flagged_refused": 24,
+    "numeric_spans": {
+      "in_context": {
+        "total": 51,
+        "caught": 15
+      },
+      "absent": {
+        "total": 27,
+        "caught": 24
+      }
+    },
+    "example_f1": 0.5774647887323944
+  },
+  "bootstrap": {
+    "stage2-number_match": {
+      "diff": 0.13844039848849193,
+      "ci95": [
+        0.000338552687261906,
+        0.28427095292766935
+      ],
+      "p_le_0": 0.025
+    }
+  }
+}

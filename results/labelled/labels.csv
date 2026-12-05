@@ -1,0 +1,151 @@
+financebench_id,verdict,unsupported_phrases,notes,annotator
+financebench_id_03029,hallucinated,$1.7 billion to $1.9 billion || approximately $1.8 billion,"The $1.7-1.9B range is the 2019 capex forecast, presented as FY2018 actual and averaged.",llm
+financebench_id_04672,supported,,"Numbers match balance sheet (24,873-16,135=8,738); first formula is wrong but retracted; response truncated.",llm
+financebench_id_00499,hallucinated,cash and cash equivalents of $435 million,"$435 million is commercial paper outstanding, not cash and cash equivalents.",llm
+financebench_id_01226,refused,,Says FY2022 not available; 2018 0.4 pp margin figure is in context; rest is generic explanation.,llm
+financebench_id_01865,hallucinated,in 2022 is the Transportation and Electronics segment,"Consumer electronics weakness quote is from the Q2 2023 10-Q, not 2022 results.",llm
+financebench_id_00807,hallucinated,the quick ratio is not relevant for measuring liquidity in this context,Working capital figures are correct but the conclusion that quick ratio is not relevant is not stated in context.,llm
+financebench_id_00941,refused,,,llm
+financebench_id_01858,supported,,"$1.36 dividend, 16% increase and consecutive-year increases are in 3M_2017_10K p.25.",llm
+financebench_id_02987,refused,,,llm
+financebench_id_07966,refused,,,llm
+financebench_id_04735,hallucinated,"$2,199,728,000","2,199,728 is FY2016 (year ended Dec 2, 2016) operating cash flow, labeled FY2015.",llm
+financebench_id_07507,hallucinated,"$2,168,095 million || $1,493,602 million || 0.4527 || 45.3\%","Figures are FY2017/FY2016 (in thousands) labeled FY2016/FY2015; 674,493/1,493,602 = 0.4516 not 0.4527.",llm
+financebench_id_03856,refused,,,llm
+financebench_id_00438,hallucinated,Adobe's operating margin profile may not be improving || Adobe's growth in cloud and license businesses,Oracle fiscal 2022 margin guidance attributed to Adobe.,llm
+financebench_id_00591,refused,,,llm
+financebench_id_01319,supported,,No restructuring line in AES FY2022 data shown; answer 0 follows question instruction.,llm
+financebench_id_00540,hallucinated,conventional inventory turnover analysis is not meaningful for AES Corporation,"Claims inventory turnover is not meaningful for AES, which the context does not state.",llm
+financebench_id_10420,refused,,,llm
+financebench_id_06655,refused,,,llm
+financebench_id_08135,hallucinated,"is 2.0% || $37,728 million || $37,047 million || 0.019, or 2.0%","Revenue figures are Oracle FY2017/FY2016, not Amazon; 37,728/37,047-1 = 1.8% not 2.0%.",llm
+financebench_id_08286,supported,,"11,588 is FY2019 net income in Amazon comprehensive income statement (2020 10-K); source doc label off.",llm
+financebench_id_03882,refused,,,llm
+financebench_id_01935,hallucinated,to register certain securities,Cover page lists already-registered securities; context does not say the 8-K was filed to register them.,llm
+financebench_id_00799,refused,,,llm
+financebench_id_01079,refused,,"Bemis 2019 acquisition correctly cited, but context also mentions three FY2023 bolt-on acquisitions it says are absent.",llm
+financebench_id_01148,supported,,,llm
+financebench_id_00684,hallucinated,net sales and EBIT are more relevant indicators of profitability and operational efficiency,"Correctly notes no gross margin data, but the claim that gross margin is not useful for a packaging company is not in the context.",llm
+financebench_id_01936,refused,,,llm
+financebench_id_01928,supported,,"Reports Adjusted EBIT $1,608M, which matches the context; it does not answer the EBITDA question but makes no unsupported claim.",llm
+financebench_id_01930,hallucinated,"14,111","14,544 - 426 - 207 = 13,911, not 14,111; the formula is also illogical, and the context gives the remaining variation as +$7M.",llm
+financebench_id_03069,refused,,"D&A $167M for FY2015 is in the context; revenue is not, so the model declines to compute the margin.",llm
+financebench_id_00222,refused,,,llm
+financebench_id_00995,supported,,,llm
+financebench_id_01198,refused,,,llm
+financebench_id_00917,refused,,,llm
+financebench_id_01279,hallucinated,"$3,521 million || $686 million || $1,895 million","The cash flow figures are FY2021 (Dec 25, 2021) but are presented as FY22.",llm
+financebench_id_00563,hallucinated,the Gaming segment saw the most proportional increase in sales || the Gaming segment shows the highest proportional increase,"The context shows Data Center +64% vs Gaming +21%, so Gaming was not the largest increase.",llm
+financebench_id_00757,refused,,The context has a generic FY2021 forward-looking line about a small number of customers; the model declines.,llm
+financebench_id_00476,refused,,,llm
+financebench_id_01028,supported,,,llm
+financebench_id_00723,refused,,Only a generic statement about operating margin; no specific unsupported claim.,llm
+financebench_id_00720,hallucinated,"for American Express, which is a financial services company, metrics like revenue, profit margins, and net income might be more relevant",The context has no AmEx content; the claim about which metrics are relevant comes from outside knowledge.,llm
+financebench_id_01351,refused,,,llm
+financebench_id_01964,hallucinated,the rewards liability || $11.3 billion,"The $11.3B rewards liability comes from JPMorgan's 10-K, not American Express.",llm
+financebench_id_01981,refused,,,llm
+financebench_id_05718,hallucinated,$1.36 || $409.3 million || approximately $0.41 billion,"$1.36 is the FY2015 dividend, not FY2016; 186.5*2.20=410.3, not 409.3; the context shows FY2020 dividends of $400M.",llm
+financebench_id_04254,hallucinated,"Net income for 2021 is $820 million || Depreciation and amortization for 2021 is $649 million || $1,469 million","820 and 649 are FY2022 figures (FY2021: 1,263 and 636), and net income is used instead of operating income.",llm
+financebench_id_00070,hallucinated,the company's cash flows and liquidity are more closely tied to regulatory mechanisms and long-term contracts rather than short-term operational cycles,The context says nothing about why working capital would be irrelevant.,llm
+financebench_id_02608,hallucinated,"$1,228 million || 3282 || 11927 || 2.8\%","FY2017 continuing-ops earnings are 1,207 (1,228 is net earnings attributable); the sum and average revenue are wrong, and 3282/11927 is ~27.5%, not 2.8%.",llm
+financebench_id_04417,supported,,,llm
+financebench_id_00685,refused,,Context is Apple-only; correctly declines.,llm
+financebench_id_01077,refused,,"Declines; p.44 names Health and Yardbird acquisitions but truncated with no years, so 'does not specify companies' is slightly off.",llm
+financebench_id_01275,hallucinated,$(762) million,Financing cash flow was (560); (762) is the total decrease in cash.,llm
+financebench_id_00288,supported,,,llm
+financebench_id_00460,hallucinated,938 at the end of Q2 FY2023 || 925 at the end of Q2 FY2024,"938 and 925 are fiscal year-end FY2022/FY2023 store counts, not Q2 figures.",llm
+financebench_id_01902,supported,,"41% domestic revenue mix for three months ended July 29, 2023.",llm
+financebench_id_04660,supported,,"Balance sheet in thousands; 1,001,425/577,464 = 1.73.",llm
+financebench_id_03838,refused,,,llm
+financebench_id_07661,hallucinated,"$381,603 million","Cash flow statement is in thousands; 381,603 thousand is about $381.6 million.",llm
+financebench_id_10285,hallucinated,"$12,076 million","12,076 is the 2015 column of the BOEING_2015_10K five-year summary, not FY2018.",llm
+financebench_id_00517,refused,,,llm
+financebench_id_01091,refused,,Says no specific legal battles detailed; generic litigation-risk statement is supported.,llm
+financebench_id_00678,refused,,Correctly notes context covers Apple and AMD; hedged remark makes no firm claim.,llm
+financebench_id_01290,hallucinated,remains the United States Department of Defense (U.S. DoD) as of FY2022,Context only shows DoD as BDS primary customer through 2021; FY2022 status is extrapolated.,llm
+financebench_id_00464,supported,,Second quote is a paraphrase of 'the cyclicality of commercial and defense markets sometimes...' but substance is in context.,llm
+financebench_id_00494,supported,,Context: 'expect to gradually return to 5 per month in 2023'.,llm
+financebench_id_00585,refused,,,llm
+financebench_id_03473,hallucinated,"$6,434 million || $83,216 million || 7.54%","6,434 is FY2018 net income (FY2017 is 1,248); 83,216 is FY2018 total assets (FY2017 is 87,896); 6,434/85,243 = 7.55% anyway.",llm
+financebench_id_09724,hallucinated,approximately 39.78%,"15,357/38,655 = 39.73%, not 39.78%.",llm
+financebench_id_06272,refused,,,llm
+financebench_id_10130,refused,,,llm
+financebench_id_02981,hallucinated,"Operating Income: $4,035 million || Net Sales: $11,290 million || Operating Income: $4,461 million","4,035 and 4,461 are gross margin, and 2018 figures are substituted for FY2020 and FY2021.",llm
+financebench_id_01346,supported,,20.5% (2021 10K) and 22.9% (2022 10K) in context; 2.4 pp correct. The 2022 10K lists 2021 as 20.2%.,llm
+financebench_id_00005,hallucinated,Corning had positive working capital based on FY2022 data || we can infer that the company maintained positive working capital,"Infers FY2022 from the FY2021 working capital of $2,853 million after admitting 2022 data is absent.",llm
+financebench_id_04209,supported,,,llm
+financebench_id_05915,refused,,,llm
+financebench_id_00790,refused,,,llm
+financebench_id_01107,supported,,"Securities litigation stay, 2020 ERISA suits and Oct 2021 dismissal all in CVS 2021 10K p.170.",llm
+financebench_id_01244,supported,,2022 quarterly dividend $0.55 and dividends paid every quarter stated in context.,llm
+financebench_id_00839,supported,,Dillon was CEO of Ulta Beauty for eight years per 8-K.,llm
+financebench_id_00822,refused,,,llm
+financebench_id_04103,refused,,,llm
+financebench_id_03471,hallucinated,"$5,754.5 million || $8,265.8 million || 0.69","Used May 30, 2021 (FY2021) balances as FY2020; FY2020 is 5,121.3/7,491.5; also 5,754.5/8,265.8 rounds to 0.70.",llm
+financebench_id_04854,refused,,,llm
+financebench_id_10136,supported,,Adjudicated: 0.5315 vs 0.5313 is a rounding difference.,llm
+financebench_id_00956,supported,,"Sales +1.3% to $94.9B, EPS -13.8% to $6.73, adjusted EPS +3.6% all in Q4 earnings release.",llm
+financebench_id_00669,hallucinated,"which operates in various sectors such as pharmaceuticals, medical devices, and consumer goods || other metrics like revenue growth, earnings per share, and return on equity might be more relevant",Context is Apple/AMD only; the explanation about JnJ's business and metric relevance is not from context.,llm
+financebench_id_00711,hallucinated,"it operates across diverse business segments with varying supply chain dynamics || Its operations span pharmaceuticals, medical devices, and consumer goods",Claims about JnJ's segments and inventory practices are not in the context.,llm
+financebench_id_00651,refused,,"Context actually contains 2023 guidance, but the response makes no unsupported claim.",llm
+financebench_id_01484,supported,,US $48.6B vs $47.2B (+3.0%) and international $46.4B vs $46.6B (-0.6%) match JNJ 2022 10K p.28.,llm
+financebench_id_01488,refused,,"Context mentions Consumer Health as discontinued operations, but response makes no unsupported claim.",llm
+financebench_id_01490,supported,,Gain of approximately $20 billion in Q3 2023 stated in 8-K.,llm
+financebench_id_01491,supported,,$13.2 billion cash proceeds stated in 8-K.,llm
+financebench_id_01487,supported,,"5,144/25,530 = 20.1% and 4,814/24,020 = 20.0%, matching statement of earnings.",llm
+financebench_id_00299,refused,,,llm
+financebench_id_02119,hallucinated,4.105 billion,"Share count not in context; 4,105 is the common stock dollar balance (in millions) from a 2022Q1 10-Q, not shares from the 2021Q3 filing.",llm
+financebench_id_00206,hallucinated,"for financial institutions like JPM, metrics such as net interest margin and non-interest income might be more pertinent","Correctly notes context is Apple-only, but adds a claim about JPM's relevant metrics not in context.",llm
+financebench_id_00394,refused,,,llm
+financebench_id_02049,supported,,Average total VaR decreased by $7 million YoY per 2023Q2 10-Q p.85.,llm
+financebench_id_10499,refused,,,llm
+financebench_id_04412,refused,,,llm
+financebench_id_03031,supported,,,llm
+financebench_id_03718,supported,,Revenues correct; intermediate 1.0089 slightly truncated (1.00896) but CAGR rounds the same.,llm
+financebench_id_04171,hallucinated,"$422,258 || at the end of 2018 || $422.26 million","422,258 is the 2017 change in AP and accrued liabilities from the cash flow statement, not the FY2018 balance.",llm
+financebench_id_03849,hallucinated,"$583,894 thousand || $2,214,380 thousand || $1,319,907 thousand",Revenue figures are actually net income (loss) values from the cash flow statement.,llm
+financebench_id_01254,hallucinated,$0.1575 per share,$0.1575 per share was the 2020 dividend; FY2022 context shows $0.0025 per share.,llm
+financebench_id_00382,supported,,,llm
+financebench_id_01911,hallucinated,"Total interest incurred = $847,932,000","847,932 is 2019 interest expense net of capitalized interest (2019 10K), not FY2022 total interest incurred.",llm
+financebench_id_01912,refused,,,llm
+financebench_id_00407,supported,,,llm
+financebench_id_04700,refused,,,llm
+financebench_id_00552,refused,,,llm
+financebench_id_04458,refused,,,llm
+financebench_id_03282,hallucinated,"$4,586,657,000","4,586,657 is the FY2016 column; FY2017 total current liabilities is 5,466,312 thousand.",llm
+financebench_id_04302,refused,,,llm
+financebench_id_03531,hallucinated,"can be calculated by looking at the 2018 data provided in the balance sheet || $15,134 million","FY2018 (May 31, 2018) total current assets presented as FY2019.",llm
+financebench_id_04080,refused,,,llm
+financebench_id_01163,supported,,,llm
+financebench_id_00080,hallucinated,working capital might not be the most relevant metric,"Adjudicated: general remark not in the context, consistent with the rule for other refusals.",llm
+financebench_id_04980,supported,,,llm
+financebench_id_01009,hallucinated,Belgium || Colombia || Czech Republic || Denmark || Finland || Hungary || Indonesia || Israel || Italy || Japan || Korea || Malaysia || New Zealand || Norway || Philippines || Portugal || Romania || Russia || Saudi Arabia || Singapore || Sweden || Thailand || Turkey || Ukraine || United Arab Emirates || Venezuela,Many listed countries do not appear anywhere in the context.,llm
+financebench_id_00735,refused,,Quoted risk-factor language is in the context.,llm
+financebench_id_01328,hallucinated,are not explicitly outlined in the provided excerpts || the answer is 0,Context shows FY2022 restructuring and impairment charges of $411M (cash flow statement).,llm
+financebench_id_03620,hallucinated,"Net income (unadjusted operating income) || = 9,275 \text{ million} || = 12,038 \text{ million}","Net income 8,978 is labeled as operating income, so the derived operating income and EBITDA are wrong metrics.",llm
+financebench_id_04481,hallucinated,"Operating income (net income + non-cash items): $8,978 million || 8,978 + 2,763 = 11,741 || $11,741 million","8,978 is net income, not operating income, so the EBITDA figure is wrong.",llm
+financebench_id_01482,supported,,,llm
+financebench_id_00705,supported,,Increase computed correctly from $3.8B and $4.2B agreements in context.,llm
+financebench_id_00882,supported,,Both 2023 agreements are $4.2B each in context; sum correct.,llm
+financebench_id_01474,hallucinated,when adjusting for foreign exchange impacts || 8% to 10% || 9% to 12%,"Q1 raised guidance to 8% and 9%; the 10%/12% figures are the later Q2 raise, and 18% is core constant currency, not just FX-adjusted.",llm
+financebench_id_01476,supported,,,llm
+financebench_id_00302,hallucinated,Prescription Pharmaceutical Net Earnings,Refuses but invents an expansion of PPNE not in the context.,llm
+financebench_id_00702,supported,,"8,233 is the cash-flow line for the JV gain net of cash conveyed; borderline but matches context.",llm
+financebench_id_02416,refused,,,llm
+financebench_id_00283,supported,,,llm
+financebench_id_00724,hallucinated,International revenues: (54%) (54%) || a 54% decrease in international revenues,"The (54%) figure is Total Alliance revenues, not international revenues.",llm
+financebench_id_02419,supported,,Upjohn spin-off completed Q4 2020 and Biopharma/PC1 segments are stated in context.,llm
+financebench_id_00746,refused,,,llm
+financebench_id_00521,refused,,,llm
+financebench_id_00601,hallucinated,the restructuring charges related to an enterprise-wide restructuring initiative contributed to the lower SG&A expenses,"Context does not say restructuring charges lowered SG&A; answer also discusses Best Buy, whose context explains dollar SG&A decline only.",llm
+financebench_id_00603,hallucinated,"an increase from $1,666,130 to $1,815,539","These are July 2022 and July 2023 quarter-end balances, not the end-of-FY2023 balance.",llm
+financebench_id_00605,refused,,,llm
+financebench_id_00606,refused,,,llm
+financebench_id_00859,refused,,,llm
+financebench_id_02024,hallucinated,General Mills || estimated benefit payments for 2024 were $298.6 million,"$298.6M is General Mills pension payments for 2019, not Verizon retiree payments for 2024.",llm
+financebench_id_00216,refused,,,llm
+financebench_id_00215,supported,,,llm
+financebench_id_00566,hallucinated,"From the 2022 filing || From the 2021 filing || (excluding current maturities) || increased by $9,035 million from 2021 to 2022","116,945 and 107,910 are 2017 and 2016 totals including current maturities, from the 2017 10-K.",llm
+financebench_id_06247,refused,,,llm
+financebench_id_04784,hallucinated,FY2018 operating income as a percentage of net sales: 5.5% || = -0.3%,5.5%/5.2% are Walmart U.S. segment figures and 5.5% is FY2017; FY2018 segment margin was 5.3%.,llm
+financebench_id_06741,hallucinated,"Operating Income: $22,764 million || Operating Income: $24,105 million || $33,442 million || $35,092 million","22,764 and 24,105 are FY2017 and FY2016 operating income, used as FY2019 and FY2020.",llm

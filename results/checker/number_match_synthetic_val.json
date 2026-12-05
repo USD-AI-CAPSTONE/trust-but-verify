@@ -1,0 +1,16 @@
+{
+  "model": "number_match",
+  "data": "data/processed/synthetic_finance.jsonl",
+  "split": "val",
+  "n": 900,
+  "by_threshold": {
+    "-": {
+      "token_precision": 0.6882793017456359,
+      "token_recall": 0.49640287769784175,
+      "token_f1": 0.5768025078369906,
+      "example_precision": 1.0,
+      "example_recall": 0.4470588235294118,
+      "example_f1": 0.6178861788617886
+    }
+  }
+}

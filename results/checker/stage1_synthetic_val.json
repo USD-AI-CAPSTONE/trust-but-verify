@@ -1,0 +1,56 @@
+{
+  "model": "/content/drive/MyDrive/capstone_data/checker_stage1/final",
+  "data": "data/processed/synthetic_finance.jsonl",
+  "split": "val",
+  "n": 900,
+  "by_threshold": {
+    "0.2": {
+      "token_precision": 0.09440488301119024,
+      "token_recall": 0.8345323741007195,
+      "token_f1": 0.16962164138183147,
+      "example_precision": 0.6413043478260869,
+      "example_recall": 0.8676470588235294,
+      "example_f1": 0.7375
+    },
+    "0.3": {
+      "token_precision": 0.11565883284922102,
+      "token_recall": 0.7877697841726619,
+      "token_f1": 0.2017038913193645,
+      "example_precision": 0.6865671641791045,
+      "example_recall": 0.8117647058823529,
+      "example_f1": 0.7439353099730458
+    },
+    "0.4": {
+      "token_precision": 0.13841524573721165,
+      "token_recall": 0.7446043165467626,
+      "token_f1": 0.2334367070764026,
+      "example_precision": 0.72,
+      "example_recall": 0.7411764705882353,
+      "example_f1": 0.7304347826086955
+    },
+    "0.5": {
+      "token_precision": 0.15767461313258052,
+      "token_recall": 0.6780575539568345,
+      "token_f1": 0.2558534102477095,
+      "example_precision": 0.7758620689655172,
+      "example_recall": 0.6617647058823529,
+      "example_f1": 0.7142857142857142
+    },
+    "0.6": {
+      "token_precision": 0.1853448275862069,
+      "token_recall": 0.6187050359712231,
+      "token_f1": 0.28524046434494194,
+      "example_precision": 0.8181818181818182,
+      "example_recall": 0.6088235294117647,
+      "example_f1": 0.6981450252951096
+    },
+    "0.7": {
+      "token_precision": 0.22157434402332363,
+      "token_recall": 0.5467625899280576,
+      "token_f1": 0.3153526970954357,
+      "example_precision": 0.8403755868544601,
+      "example_recall": 0.5264705882352941,
+      "example_f1": 0.6473779385171791
+    }
+  }
+}

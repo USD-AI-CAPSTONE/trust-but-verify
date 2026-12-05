@@ -1,0 +1,14 @@
+{
+ "n_train": 4117,
+ "n_val": 466,
+ "val_accuracy@10": {
+  "baseline": 0.474,
+  "finetuned": 0.798
+ },
+ "negatives_found": {
+  "same_company": 0.999,
+  "same_sector": 0.841,
+  "same_filing": 0.979
+ },
+ "note": "run 1 summary copied from the Colab metrics.json"
+}

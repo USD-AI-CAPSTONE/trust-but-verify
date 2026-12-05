@@ -1,0 +1,16 @@
+{
+  "model": "number_match",
+  "data": "data/processed/labelling/labelled.jsonl",
+  "split": "all",
+  "n": 150,
+  "by_threshold": {
+    "-": {
+      "token_precision": 0.36,
+      "token_recall": 0.08256880733944955,
+      "token_f1": 0.13432835820895522,
+      "example_precision": 0.6428571428571429,
+      "example_recall": 0.3333333333333333,
+      "example_f1": 0.43902439024390244
+    }
+  }
+}

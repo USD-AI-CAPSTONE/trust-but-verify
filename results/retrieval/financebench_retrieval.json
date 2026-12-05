@@ -1,0 +1,141 @@
+{
+ "bm25": {
+  "doc": {
+   "recall@1": 15.3,
+   "recall@5": 27.3,
+   "recall@10": 32.0,
+   "recall@20": 41.3,
+   "mrr": 20.9
+  },
+  "shared": {
+   "recall@1": 5.3,
+   "recall@5": 10.0,
+   "recall@10": 13.3,
+   "recall@20": 17.3,
+   "mrr": 7.8
+  },
+  "full": {
+   "recall@1": 3.3,
+   "recall@5": 8.0,
+   "recall@10": 10.0,
+   "recall@20": 10.7,
+   "mrr": 5.2
+  }
+ },
+ "bge": {
+  "doc": {
+   "recall@1": 32.7,
+   "recall@5": 56.7,
+   "recall@10": 71.3,
+   "recall@20": 81.3,
+   "mrr": 44.5
+  },
+  "shared": {
+   "recall@1": 14.0,
+   "recall@5": 38.7,
+   "recall@10": 49.3,
+   "recall@20": 58.0,
+   "mrr": 25.2
+  },
+  "full": {
+   "recall@1": 6.0,
+   "recall@5": 20.0,
+   "recall@10": 32.7,
+   "recall@20": 38.7,
+   "mrr": 13.1
+  }
+ },
+ "bge_rerank": {
+  "doc": {
+   "recall@1": 20.0,
+   "recall@5": 45.3,
+   "recall@10": 62.7,
+   "recall@20": 80.7,
+   "mrr": 33.1
+  },
+  "shared": {
+   "recall@1": 14.7,
+   "recall@5": 33.3,
+   "recall@10": 45.3,
+   "recall@20": 64.7,
+   "mrr": 23.6
+  },
+  "full": {
+   "recall@1": 7.3,
+   "recall@5": 22.7,
+   "recall@10": 33.3,
+   "recall@20": 46.7,
+   "mrr": 14.9
+  }
+ },
+ "ft_inbatch": {
+  "doc": {
+   "recall@1": 28.0,
+   "recall@5": 53.3,
+   "recall@10": 70.7,
+   "recall@20": 80.0,
+   "mrr": 40.0
+  },
+  "shared": {
+   "recall@1": 17.3,
+   "recall@5": 34.0,
+   "recall@10": 45.3,
+   "recall@20": 54.7,
+   "mrr": 25.0
+  },
+  "full": {
+   "recall@1": 8.7,
+   "recall@5": 22.0,
+   "recall@10": 31.3,
+   "recall@20": 38.0,
+   "mrr": 14.8
+  }
+ },
+ "ft_sector_ce": {
+  "doc": {
+   "recall@1": 19.3,
+   "recall@5": 43.3,
+   "recall@10": 60.0,
+   "recall@20": 74.7,
+   "mrr": 31.2
+  },
+  "shared": {
+   "recall@1": 10.0,
+   "recall@5": 24.0,
+   "recall@10": 36.0,
+   "recall@20": 45.3,
+   "mrr": 17.1
+  },
+  "full": {
+   "recall@1": 8.7,
+   "recall@5": 16.0,
+   "recall@10": 21.3,
+   "recall@20": 28.7,
+   "mrr": 12.3
+  }
+ },
+ "ft_hard_negatives": {
+  "doc": {
+   "recall@1": 17.3,
+   "recall@5": 38.0,
+   "recall@10": 56.7,
+   "recall@20": 65.3,
+   "mrr": 28.2
+  },
+  "shared": {
+   "recall@1": 6.0,
+   "recall@5": 13.3,
+   "recall@10": 22.0,
+   "recall@20": 28.7,
+   "mrr": 10.4
+  },
+  "full": {
+   "recall@1": 4.0,
+   "recall@5": 10.7,
+   "recall@10": 13.3,
+   "recall@20": 18.7,
+   "mrr": 7.0
+  },
+  "note": "run 1 (three mined hard negatives); scored in Colab, run files not kept locally"
+ }
+}

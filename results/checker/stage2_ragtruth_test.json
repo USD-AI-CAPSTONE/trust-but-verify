@@ -1,0 +1,56 @@
+{
+  "model": "/content/drive/MyDrive/capstone_data/checker_stage2/final",
+  "data": "data/processed/ragtruth.jsonl",
+  "split": "test",
+  "n": 2675,
+  "by_threshold": {
+    "0.2": {
+      "token_precision": 0.612826784895276,
+      "token_recall": 0.4492826720466263,
+      "token_f1": 0.5184634288301107,
+      "example_precision": 0.7971014492753623,
+      "example_recall": 0.7582184517497349,
+      "example_f1": 0.7771739130434784
+    },
+    "0.3": {
+      "token_precision": 0.6462385647037925,
+      "token_recall": 0.4077561084958529,
+      "token_f1": 0.5000171803594131,
+      "example_precision": 0.8233890214797136,
+      "example_recall": 0.7317073170731707,
+      "example_f1": 0.7748455923638405
+    },
+    "0.4": {
+      "token_precision": 0.6772132643748099,
+      "token_recall": 0.3742434431741762,
+      "token_f1": 0.482079047103411,
+      "example_precision": 0.8285356695869838,
+      "example_recall": 0.7020148462354189,
+      "example_f1": 0.7600459242250288
+    },
+    "0.5": {
+      "token_precision": 0.7018396390142312,
+      "token_recall": 0.339946200403497,
+      "token_f1": 0.4580360176690452,
+      "example_precision": 0.8459530026109661,
+      "example_recall": 0.6871686108165429,
+      "example_f1": 0.7583382094792275
+    },
+    "0.6": {
+      "token_precision": 0.7321007081038552,
+      "token_recall": 0.3128782784129119,
+      "token_f1": 0.43839811542991747,
+      "example_precision": 0.8573369565217391,
+      "example_recall": 0.6691410392364793,
+      "example_f1": 0.7516378796902918
+    },
+    "0.7": {
+      "token_precision": 0.7582681900180397,
+      "token_recall": 0.28267204662631695,
+      "token_f1": 0.41182233834095366,
+      "example_precision": 0.8797101449275362,
+      "example_recall": 0.6436903499469777,
+      "example_f1": 0.743417023882425
+    }
+  }
+}

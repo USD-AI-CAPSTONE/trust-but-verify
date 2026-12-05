@@ -1,0 +1,16 @@
+{
+  "model": "number_match",
+  "data": "data/processed/ragtruth.jsonl",
+  "split": "test",
+  "n": 2675,
+  "by_threshold": {
+    "-": {
+      "token_precision": 0.3123425692695214,
+      "token_recall": 0.020847343644922665,
+      "token_f1": 0.03908589440504334,
+      "example_precision": 0.49385245901639346,
+      "example_recall": 0.25556733828207845,
+      "example_f1": 0.33682739343116697
+    }
+  }
+}

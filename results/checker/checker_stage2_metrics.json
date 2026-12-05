@@ -1,0 +1,55 @@
+{
+  "val": {
+    "val_loss": 0.0010647338349372149,
+    "val_token_precision": 0.9945848375451264,
+    "val_token_recall": 0.9910071942446043,
+    "val_token_f1": 0.9927927927927929,
+    "val_example_precision": 1.0,
+    "val_example_recall": 0.9970588235294118,
+    "val_example_f1": 0.9985272459499264,
+    "val_runtime": 15.9141,
+    "val_samples_per_second": 56.554,
+    "val_steps_per_second": 14.138,
+    "epoch": 2.0
+  },
+  "ragtruth_val": {
+    "ragtruth_val_loss": 0.17142058908939362,
+    "ragtruth_val_token_precision": 0.7219629472493282,
+    "ragtruth_val_token_recall": 0.39220958819913954,
+    "ragtruth_val_token_f1": 0.5082889430975258,
+    "ragtruth_val_example_precision": 0.8433734939759037,
+    "ragtruth_val_example_recall": 0.6624605678233438,
+    "ragtruth_val_example_f1": 0.7420494699646643,
+    "ragtruth_val_runtime": 22.7586,
+    "ragtruth_val_samples_per_second": 65.47,
+    "ragtruth_val_steps_per_second": 16.389,
+    "epoch": 2.0
+  },
+  "ragtruth_test": {
+    "ragtruth_test_loss": 0.14347892999649048,
+    "ragtruth_test_token_precision": 0.7019775644732277,
+    "ragtruth_test_token_recall": 0.34017036538892625,
+    "ragtruth_test_token_f1": 0.4582688460231777,
+    "ragtruth_test_example_precision": 0.8459530026109661,
+    "ragtruth_test_example_recall": 0.6871686108165429,
+    "ragtruth_test_example_f1": 0.7583382094792275,
+    "ragtruth_test_runtime": 39.7864,
+    "ragtruth_test_samples_per_second": 67.234,
+    "ragtruth_test_steps_per_second": 16.815,
+    "epoch": 2.0
+  },
+  "args": {
+    "data": [
+      "data/processed/synthetic_finance.jsonl",
+      "data/processed/ragtruth.jsonl:5000"
+    ],
+    "model": "/content/drive/MyDrive/capstone_data/checker_stage1/final",
+    "out": "/content/drive/MyDrive/capstone_data/checker_stage2",
+    "max_length": 4096,
+    "epochs": 2.0,
+    "lr": 1e-05,
+    "batch_size": 4,
+    "grad_accum": 2,
+    "limit": null
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "baseline": {
+    "val_cosine_accuracy@1": 0.13304721030042918,
+    "val_cosine_accuracy@5": 0.36909871244635195,
+    "val_cosine_accuracy@10": 0.4742489270386266,
+    "val_cosine_precision@10": 0.05643776824034334,
+    "val_cosine_recall@10": 0.24688841201716735,
+    "val_cosine_ndcg@10": 0.18586149302712057,
+    "val_cosine_mrr@10": 0.23927549560596764,
+    "val_cosine_map@10": 0.12453439721143583
+  },
+  "finetuned": {
+    "val_cosine_accuracy@1": 0.2982832618025751,
+    "val_cosine_accuracy@5": 0.592274678111588,
+    "val_cosine_accuracy@10": 0.6974248927038627,
+    "val_cosine_precision@10": 0.09034334763948498,
+    "val_cosine_recall@10": 0.40225321888412013,
+    "val_cosine_ndcg@10": 0.32478175719516444,
+    "val_cosine_mrr@10": 0.42214983990735055,
+    "val_cosine_map@10": 0.2338624622476554
+  },
+  "n_train": 4133,
+  "n_val": 466,
+  "val_companies": [
+    "AES Corporation",
+    "American Water Works",
+    "Costco",
+    "Foot Locker"
+  ],
+  "negatives_found": {},
+  "args": {
+    "queries": "/content/drive/MyDrive/capstone_data/retriever_train_queries.jsonl",
+    "chunks": "data/interim/filings/chunks.jsonl",
+    "docs": "data/raw/financebench/financebench_document_information.jsonl",
+    "emb": "/content/drive/MyDrive/capstone_data/out/bge-base_filings.npy",
+    "model": "BAAI/bge-base-en-v1.5",
+    "out": "/content/drive/MyDrive/capstone_data/retriever/ft_inbatch",
+    "epochs": 1,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "mini_batch_size": 16,
+    "val_frac": 0.1,
+    "seed": 42,
+    "negatives": "",
+    "reranker": null,
+    "margin": 1.0
+  }
+}

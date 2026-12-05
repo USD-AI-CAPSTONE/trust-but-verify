@@ -1,0 +1,64 @@
+{
+  "model": "models/checker_stage2",
+  "data": "data/processed/labelling/labelled.jsonl",
+  "split": "all",
+  "n": 150,
+  "by_threshold": {
+    "0.1": {
+      "token_precision": 0.18025078369905956,
+      "token_recall": 0.3956422018348624,
+      "token_f1": 0.24766690595836327,
+      "example_precision": 0.41818181818181815,
+      "example_recall": 0.8518518518518519,
+      "example_f1": 0.5609756097560975
+    },
+    "0.2": {
+      "token_precision": 0.20768662232076865,
+      "token_recall": 0.32224770642201833,
+      "token_f1": 0.2525842696629213,
+      "example_precision": 0.43564356435643564,
+      "example_recall": 0.8148148148148148,
+      "example_f1": 0.567741935483871
+    },
+    "0.3": {
+      "token_precision": 0.22792022792022792,
+      "token_recall": 0.27522935779816515,
+      "token_f1": 0.24935064935064938,
+      "example_precision": 0.45263157894736844,
+      "example_recall": 0.7962962962962963,
+      "example_f1": 0.5771812080536912
+    },
+    "0.4": {
+      "token_precision": 0.253765932792584,
+      "token_recall": 0.2511467889908257,
+      "token_f1": 0.252449567723343,
+      "example_precision": 0.4673913043478261,
+      "example_recall": 0.7962962962962963,
+      "example_f1": 0.5890410958904109
+    },
+    "0.5": {
+      "token_precision": 0.2799442896935933,
+      "token_recall": 0.2305045871559633,
+      "token_f1": 0.2528301886792453,
+      "example_precision": 0.4659090909090909,
+      "example_recall": 0.7592592592592593,
+      "example_f1": 0.5774647887323944
+    },
+    "0.6": {
+      "token_precision": 0.30377668308702793,
+      "token_recall": 0.2121559633027523,
+      "token_f1": 0.24983119513842,
+      "example_precision": 0.4875,
+      "example_recall": 0.7222222222222222,
+      "example_f1": 0.582089552238806
+    },
+    "0.7": {
+      "token_precision": 0.32688588007736946,
+      "token_recall": 0.1938073394495413,
+      "token_f1": 0.24334053275737944,
+      "example_precision": 0.5,
+      "example_recall": 0.6851851851851852,
+      "example_f1": 0.5781250000000001
+    }
+  }
+}

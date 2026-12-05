@@ -1,0 +1,39 @@
+{
+  "val": {
+    "val_loss": 0.127364382147789,
+    "val_token_precision": 0.6709865380751456,
+    "val_token_recall": 0.5131376767055931,
+    "val_token_f1": 0.5815411406181976,
+    "val_example_precision": 0.8404452690166976,
+    "val_example_recall": 0.7145110410094637,
+    "val_example_f1": 0.7723785166240409,
+    "val_runtime": 48.9252,
+    "val_samples_per_second": 30.455,
+    "val_steps_per_second": 7.624,
+    "epoch": 3.0
+  },
+  "test": {
+    "test_loss": 0.10734806209802628,
+    "test_token_precision": 0.6607286149895683,
+    "test_token_recall": 0.46144362250616455,
+    "test_token_f1": 0.5433907477067248,
+    "test_example_precision": 0.829585798816568,
+    "test_example_recall": 0.7433722163308589,
+    "test_example_f1": 0.7841163310961967,
+    "test_runtime": 89.642,
+    "test_samples_per_second": 29.841,
+    "test_steps_per_second": 7.463,
+    "epoch": 3.0
+  },
+  "args": {
+    "data": "data/processed/ragtruth.jsonl",
+    "model": "answerdotai/ModernBERT-base",
+    "out": "/content/drive/MyDrive/capstone_data/checker_stage1",
+    "max_length": 4096,
+    "epochs": 3,
+    "lr": 2e-05,
+    "batch_size": 4,
+    "grad_accum": 2,
+    "limit": null
+  }
+}

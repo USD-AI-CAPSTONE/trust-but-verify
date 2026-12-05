@@ -1,0 +1,56 @@
+{
+  "model": "models/checker_stage1",
+  "data": "data/processed/labelling/labelled.jsonl",
+  "split": "all",
+  "n": 150,
+  "by_threshold": {
+    "0.5": {
+      "token_precision": 0.10902362653003131,
+      "token_recall": 0.43922018348623854,
+      "token_f1": 0.17468643101482326,
+      "example_precision": 0.4423076923076923,
+      "example_recall": 0.8518518518518519,
+      "example_f1": 0.5822784810126582
+    },
+    "0.2": {
+      "token_precision": 0.10135135135135136,
+      "token_recall": 0.7052752293577982,
+      "token_f1": 0.17723342939481268,
+      "example_precision": 0.4146341463414634,
+      "example_recall": 0.9444444444444444,
+      "example_f1": 0.576271186440678
+    },
+    "0.3": {
+      "token_precision": 0.1017578125,
+      "token_recall": 0.5974770642201835,
+      "token_f1": 0.1738985313751669,
+      "example_precision": 0.44545454545454544,
+      "example_recall": 0.9074074074074074,
+      "example_f1": 0.5975609756097561
+    },
+    "0.4": {
+      "token_precision": 0.10270774976657329,
+      "token_recall": 0.5045871559633027,
+      "token_f1": 0.17067494181536075,
+      "example_precision": 0.44339622641509435,
+      "example_recall": 0.8703703703703703,
+      "example_f1": 0.5875
+    },
+    "0.6": {
+      "token_precision": 0.11444521981856245,
+      "token_recall": 0.3761467889908257,
+      "token_f1": 0.17549491706795078,
+      "example_precision": 0.43478260869565216,
+      "example_recall": 0.7407407407407407,
+      "example_f1": 0.5479452054794521
+    },
+    "0.7": {
+      "token_precision": 0.11824014665444546,
+      "token_recall": 0.2958715596330275,
+      "token_f1": 0.16895874263261296,
+      "example_precision": 0.4444444444444444,
+      "example_recall": 0.6666666666666666,
+      "example_f1": 0.5333333333333333
+    }
+  }
+}
