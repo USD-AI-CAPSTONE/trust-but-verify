@@ -1,3 +1,7 @@
+"""Download the FinanceBench open-source questions, document metadata and filing PDFs.
+
+Usage: python -m tbv.data.financebench [--all-pdfs]"""
+
 import argparse
 import json
 from pathlib import Path
@@ -15,6 +19,7 @@ def read_jsonl(path):
 
 
 def fetch(url, dest, session):
+    """Download url to dest unless it already exists; return True if a download happened."""
     if dest.exists() and dest.stat().st_size > 0:
         return False
     resp = session.get(url, timeout=120)
@@ -24,6 +29,7 @@ def fetch(url, dest, session):
 
 
 def download(out_dir, all_pdfs=False):
+    """Fetch the question and document files, then the PDFs; return the names of filings that failed."""
     out_dir = Path(out_dir)
     pdf_dir = out_dir / "pdfs"
     pdf_dir.mkdir(parents=True, exist_ok=True)
@@ -33,6 +39,7 @@ def download(out_dir, all_pdfs=False):
             fetch(f"{RAW_BASE}/data/{name}", out_dir / name, session)
 
         questions = read_jsonl(out_dir / QUESTIONS_FILE)
+        # the evaluation needs only the 84 filings the questions use; --all-pdfs gets the full 361 for the search corpus
         if all_pdfs:
             doc_names = sorted(d["doc_name"] for d in read_jsonl(out_dir / DOCS_FILE))
         else:

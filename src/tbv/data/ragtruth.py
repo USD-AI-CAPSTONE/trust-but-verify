@@ -1,3 +1,7 @@
+"""Download RAGTruth and convert it to the span-labelled format used to train the checker (stage 1).
+
+Usage: python -m tbv.data.ragtruth"""
+
 import argparse
 import json
 import random
@@ -15,6 +19,7 @@ def read_jsonl(path):
 
 
 def download(out_dir):
+    """Fetch the RAGTruth response and source files unless already present."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in FILES:
@@ -27,6 +32,7 @@ def download(out_dir):
 
 
 def merge_spans(labels):
+    """Merge overlapping hallucination spans into one, joining their label types with " + "."""
     spans = sorted(({"start": l["start"], "end": l["end"], "label_type": l["label_type"]} for l in labels),
                    key=lambda s: s["start"])
     merged = []
@@ -42,16 +48,19 @@ def merge_spans(labels):
 
 
 def build(raw_dir, out_path, val_frac=0.1, seed=42):
+    """Write one row per usable response with its context, response and character spans."""
     raw_dir = Path(raw_dir)
     responses = read_jsonl(raw_dir / "response.jsonl")
     sources = {s["source_id"]: s for s in read_jsonl(raw_dir / "source_info.jsonl")}
 
+    # validation holds out whole sources, so no source document appears in both train and val
     train_sources = sorted({r["source_id"] for r in responses if r["split"] == "train"})
     rng = random.Random(seed)
     val_sources = set(rng.sample(train_sources, int(len(train_sources) * val_frac)))
 
     rows, dropped = [], 0
     for r in responses:
+        # RAGTruth marks refusals and truncated responses as quality != "good"
         if r["quality"] != "good":
             dropped += 1
             continue

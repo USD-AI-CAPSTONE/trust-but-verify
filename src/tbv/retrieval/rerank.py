@@ -1,3 +1,7 @@
+"""Re-rank the top hits of a retrieval run with a cross-encoder (bge-reranker-base).
+
+Usage: python -m tbv.retrieval.rerank --run dense.jsonl --out reranked.jsonl"""
+
 import argparse
 import json
 from pathlib import Path
@@ -9,6 +13,7 @@ from tbv.io import read_jsonl
 
 
 def rerank(questions, chunks, run, model_name="BAAI/bge-reranker-base", top_n=50, batch_size=16):
+    """Score each question against its top_n hits with a cross-encoder and re-sort; the old score is kept."""
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = CrossEncoder(model_name, device=device, max_length=512)
     if device == "cuda":

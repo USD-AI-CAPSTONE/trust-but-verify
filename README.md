@@ -37,6 +37,53 @@ report/figures/ figures used in the report
 models/         local checkpoints (not committed)
 ```
 
+### Files
+
+| File | Description |
+|---|---|
+| **Source code** (`src/tbv/`) | |
+| `io.py` | Shared helper to read JSON-lines files |
+| `data/financebench.py` | Downloads the FinanceBench questions, document metadata and filing PDFs |
+| `data/pdf_parse.py` | Extracts page text from PDFs and splits pages into 300-word chunks with 50-word overlap |
+| `data/ragtruth.py` | Downloads RAGTruth and builds the span-labelled file used for checker stage 1 |
+| `data/synthetic_errors.py` | Plants numeric errors (year, unit, number, percent, company, direction) in filing sentences for checker stage 2 |
+| `retrieval/bm25.py` | BM25 keyword retrieval baseline |
+| `retrieval/dense.py` | Dense retrieval with BGE-base-en-v1.5 embeddings |
+| `retrieval/rerank.py` | Cross-encoder re-ranking (bge-reranker-base) of the top retrieved chunks |
+| `retrieval/finetune.py` | Retriever fine-tuning with mined hard negatives (negative result, not used in the final pipeline) |
+| `generation/llm.py` | Loads Qwen2.5-7B-Instruct (4-bit) and runs batched greedy generation |
+| `generation/answer.py` | Answers FinanceBench questions from the top 5 retrieved chunks, with page citations |
+| `generation/gen_queries.py` | Generates question/answer pairs from non-evaluation filings to train the retriever |
+| `checker/train.py` | Trains the ModernBERT token-classification fact-checker (stage 1 and stage 2); token and example metrics |
+| `checker/evaluate.py` | Scores a trained checker or the number rule on labelled data and saves its predictions |
+| `checker/number_match.py` | Rule-based baseline: flags answer numbers not found in the context |
+| `evaluation/retrieval.py` | Retrieval metrics: recall@k and MRR against gold evidence pages |
+| `evaluation/labelling.py` | Exports answers for labelling, writes the HTML labelling tool, merges labels back as spans |
+| `evaluation/labelling_tool.html` | Template for the browser-based labelling page |
+| `evaluation/labelled_analysis.py` | Checker results on the 150 labelled answers: flag rates, numbers caught, example F1, paired bootstrap |
+| **Demo** | |
+| `demo/app.py` | Streamlit app: browse pipeline answers with flagged spans, or check your own text |
+| **Notebooks** | |
+| `notebooks/01`–`06_*.ipynb` | EDA, retrieval baselines and final results analysis (see [Notebooks](#notebooks)) |
+| `colab/answer_financebench.ipynb` | Answers the 150 FinanceBench questions with Qwen2.5-7B from the retrieved chunks |
+| `colab/checker_stage1_ragtruth.ipynb`, `kaggle/checker_stage1_ragtruth.ipynb` | Trains checker stage 1 on RAGTruth (Colab and Kaggle versions) |
+| `colab/checker_stage2_eval.ipynb` | Trains checker stage 2 and evaluates every checker |
+| `colab/gen_retriever_queries.ipynb`, `kaggle/gen_retriever_queries.ipynb` | Generates retriever training questions |
+| `colab/retrieval_dense_rerank.ipynb`, `kaggle/retrieval_dense_rerank.ipynb` | Embeds the 360-filing corpus, retrieves and re-ranks |
+| `colab/retriever_finetune.ipynb` | Retriever fine-tuning experiments |
+| **Results** (`results/`) | |
+| `retrieval/financebench_retrieval.json` | Recall@k and MRR for BM25, dense and re-ranked retrieval |
+| `retrieval/ft_*_metrics.json`, `ft_*_trainer_state.json` | Retriever fine-tuning metrics and training logs per negative-sampling strategy |
+| `checker/checker_stage{1,2}_metrics.json`, `*_trainer_state.json` | Checker training metrics and per-epoch logs |
+| `checker/{stage1,stage2,number_match}_{ragtruth_test,synthetic_val}.json` | Checker scores on RAGTruth test and synthetic validation |
+| `labelled/labels.csv` | Verdicts and unsupported phrases for the 150 pipeline answers |
+| `labelled/*_labelled.json`, `*.predictions.jsonl` | Checker scores and span predictions on the labelled answers |
+| `labelled/labelled_analysis.json` | Output of `labelled_analysis.py` (Section 5.5 of the report) |
+| **Other** | |
+| `report/figures/` | Figures used in the report |
+| `report/notebooks_pdf/` | PDF copies of every notebook |
+| `requirements.txt`, `pyproject.toml` | Python dependencies and package definition |
+
 ## Datasets
 
 | Dataset | Use | License |
@@ -105,7 +152,7 @@ python -m tbv.evaluation.labelled_analysis --predictions number_match=results/la
 | `05_dense_retrieval` | Dense retrieval and re-ranking |
 | `06_results_analysis` | Final results tables and figures, rebuilt from `results/` |
 
-PDF copies of all six are in `report/notebooks_pdf/`.
+PDF copies of these and of the `colab/` and `kaggle/` notebooks are in `report/notebooks_pdf/`.
 
 ## Workflow
 

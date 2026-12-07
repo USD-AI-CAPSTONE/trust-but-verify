@@ -1,3 +1,7 @@
+"""Streamlit demo: browse the pipeline's answers with unsupported spans highlighted, or check your own text.
+
+Run from the repository root: streamlit run demo/app.py"""
+
 import html
 import re
 import sys
@@ -7,6 +11,7 @@ import streamlit as st
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
+# make the tbv package importable without installing it
 sys.path.insert(0, str(ROOT / "src"))
 
 from tbv.checker import number_match  # noqa: E402
@@ -15,11 +20,13 @@ from tbv.io import read_jsonl  # noqa: E402
 
 ANSWERS = ROOT / "data/processed/answers/qwen7b_bge_rerank_full.jsonl"
 HEADER = re.compile(r"^\[([^\]]+), p\. (\d+)\]$", re.M)
+# prefer the stage-2 checker, fall back to stage 1 if only that one is present
 DEFAULT_MODEL = next((str(p) for p in (ROOT / "models/checker_stage2", ROOT / "models/checker_stage1") if p.exists()), "")
 
 
 @st.cache_resource
 def load_model(path):
+    """Load the checker once per session (cached by Streamlit)."""
     from transformers import AutoModelForTokenClassification, AutoTokenizer
     device = "cuda" if torch.cuda.is_available() else "cpu"
     return AutoTokenizer.from_pretrained(path), AutoModelForTokenClassification.from_pretrained(path).to(device).eval(), device
@@ -37,6 +44,7 @@ def load_predictions(path):
 
 @torch.no_grad()
 def model_spans(path, context, response, threshold, max_length=4096):
+    """Flagged spans of the response, each with the highest token probability inside it."""
     tokenizer, model, device = load_model(path)
     enc = tokenizer(context, response, truncation="only_first", max_length=max_length,
                     return_offsets_mapping=True, return_tensors="pt")
@@ -50,6 +58,7 @@ def model_spans(path, context, response, threshold, max_length=4096):
 
 
 def check(checker, path, context, response, threshold):
+    """Run the selected checker: the number_match rule or the trained model."""
     if checker == "number_match":
         return number_match.predict(context, response)
     return model_spans(path, context, response, threshold)
@@ -80,6 +89,7 @@ def to_words(text, spans):
 
 
 def highlight(text, spans):
+    """HTML for the text with flagged spans highlighted; hovering shows the probability."""
     parts, last = [], 0
     for s in spans:
         tip = f' title="p = {s["prob"]:.2f}"' if s.get("prob") else ""
@@ -91,12 +101,14 @@ def highlight(text, spans):
 
 
 def excerpts(context):
+    """Split the retrieved context into ("doc, p. N", text) pairs using its [doc, p. N] headers."""
     heads = list(HEADER.finditer(context))
     for h, nxt in zip(heads, heads[1:] + [None]):
         yield f"{h.group(1)}, p. {h.group(2)}", context[h.end():nxt.start() if nxt else len(context)].strip()
 
 
 def show(text, spans):
+    """Render the highlighted text and a caption with the number of flagged spans."""
     spans = to_words(text, spans)
     st.markdown(highlight(text, spans), unsafe_allow_html=True)
     st.caption(f"{len(spans)} flagged span(s)" if spans else "No unsupported spans flagged.")

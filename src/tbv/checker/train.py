@@ -1,3 +1,9 @@
+"""Train the ModernBERT token-classification fact-checker.
+
+Stage 1: python -m tbv.checker.train --data data/processed/ragtruth.jsonl --out models/checker_stage1
+Stage 2: python -m tbv.checker.train --model models/checker_stage1/final \
+         --data data/processed/synthetic_finance.jsonl data/processed/ragtruth.jsonl:5000 --out models/checker_stage2"""
+
 import argparse
 import json
 import math
@@ -17,6 +23,7 @@ IGNORE = -100
 
 def encode(tokenizer, example, max_length):
     """Tokenise (context, response); label response tokens 1 if they overlap a hallucinated span, context tokens -100."""
+    # truncate only the context so the response is always seen in full; fall back if the response alone is too long
     try:
         enc = tokenizer(example["context"], example["response"], truncation="only_first", max_length=max_length,
                         return_offsets_mapping=True)
@@ -34,6 +41,8 @@ def encode(tokenizer, example, max_length):
 
 
 class TokenDataset(Dataset):
+    """Wrap pre-encoded examples for the Hugging Face Trainer."""
+
     def __init__(self, rows):
         self.rows = rows
 
@@ -45,6 +54,10 @@ class TokenDataset(Dataset):
 
 
 def token_metrics(pred, labels):
+    """Token-level and example-level precision, recall and F1, ignoring positions labelled IGNORE.
+
+    An example counts as flagged (or hallucinated) if any of its response tokens is.
+    """
     mask = labels != IGNORE
     p, y = pred[mask], labels[mask]
     tp, fp, fn = int(((p == 1) & (y == 1)).sum()), int(((p == 1) & (y == 0)).sum()), int(((p == 0) & (y == 1)).sum())
@@ -67,6 +80,7 @@ def compute_metrics(eval_pred):
 
 
 def argmax_logits(logits, labels):
+    """Reduce logits to predicted labels during evaluation, so the Trainer does not keep full logits in memory."""
     return logits.argmax(dim=-1)
 
 
@@ -118,6 +132,7 @@ def main():
         per_device_train_batch_size=args.batch_size,
         per_device_eval_batch_size=args.batch_size,
         gradient_accumulation_steps=args.grad_accum,
+        # warm up over the first 10% of optimiser steps
         warmup_steps=math.ceil(math.ceil(len(data["train"]) / (args.batch_size * args.grad_accum)) * args.epochs * 0.1),
         weight_decay=0.01,
         eval_strategy="epoch",
@@ -133,6 +148,7 @@ def main():
     trainer = Trainer(model=model, args=training_args, train_dataset=data["train"], eval_dataset=data["val"],
                       data_collator=DataCollatorForTokenClassification(tokenizer),
                       compute_metrics=compute_metrics, preprocess_logits_for_metrics=argmax_logits)
+    # resume after a Colab/Kaggle disconnect if a checkpoint already exists
     resume = any(Path(args.out).glob("checkpoint-*"))
     trainer.train(resume_from_checkpoint=resume or None)
 

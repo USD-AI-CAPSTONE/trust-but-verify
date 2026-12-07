@@ -1,3 +1,7 @@
+"""Dense retrieval with a sentence-embedding model (BGE-base by default) over filing chunks.
+
+Usage: python -m tbv.retrieval.dense --chunks ... --cache emb.npy --out run.jsonl"""
+
 import argparse
 import json
 from pathlib import Path
@@ -8,10 +12,12 @@ from sentence_transformers import SentenceTransformer
 
 from tbv.io import read_jsonl
 
+# BGE models expect this instruction before queries (not before passages)
 BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 
 def load_model(name):
+    """Load a SentenceTransformer on GPU in half precision if available, else on CPU."""
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = SentenceTransformer(name, device=device)
     if device == "cuda":
@@ -20,6 +26,7 @@ def load_model(name):
 
 
 def embed_chunks(model, chunks, cache=None, batch_size=32):
+    """Normalised chunk embeddings, read from or saved to the .npy cache when given."""
     if cache and Path(cache).exists():
         emb = np.load(cache)
         if len(emb) == len(chunks):
@@ -33,6 +40,7 @@ def embed_chunks(model, chunks, cache=None, batch_size=32):
 
 
 def retrieve(questions, chunks, model, emb, scope="shared", k=50, query_prefix=BGE_QUERY_PREFIX):
+    """Top-k chunks per question by cosine similarity; scope="doc" restricts the search to the question's filing."""
     queries = model.encode([query_prefix + q["question"] for q in questions], normalize_embeddings=True,
                            convert_to_numpy=True).astype(np.float32)
     emb = emb.astype(np.float32)

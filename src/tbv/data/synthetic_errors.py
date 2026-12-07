@@ -1,3 +1,11 @@
+"""Build the synthetic finance training set for checker stage 2.
+
+Sentences are taken from filings outside the FinanceBench evaluation set; about half get one planted
+error (year shift, unit swap, number or percent change, company swap, direction flip) whose new value
+does not appear on the page, and the edited span is labelled hallucinated.
+
+Usage: python -m tbv.data.synthetic_errors"""
+
 import argparse
 import json
 import random
@@ -5,6 +13,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+# numbers with thousands separators, decimals, or at least two digits; skips digits inside words and codes
 NUMBER = re.compile(r"(?<![\w.])\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?<![\w.])\$?\d+\.\d+|(?<![\w.,])\$?\d{2,}(?![\w,])")
 YEAR = re.compile(r"\b(19[89]\d|20[0-3]\d)\b")
 PERCENT = re.compile(r"(\d+(?:\.\d+)?)(\s?%| percent)")
@@ -20,6 +29,7 @@ def read_jsonl(path):
 
 
 def sentences(text):
+    """Yield prose sentences (8-60 words, mostly alphabetic) that contain at least one digit."""
     flat = re.sub(r"\s+", " ", text)
     for s in re.split(r"(?<=[a-z0-9%)][.;])\s+(?=[A-Z])", flat):
         words = s.split()
@@ -31,6 +41,7 @@ def sentences(text):
 
 
 def format_like(original, value):
+    """Format value with the same $ sign, thousands separators and decimal places as original."""
     core = original.lstrip("$")
     decimals = len(core.split(".")[1]) if "." in core else 0
     out = f"{value:,.{decimals}f}" if "," in core else f"{value:.{decimals}f}"
@@ -38,6 +49,7 @@ def format_like(original, value):
 
 
 def candidate_edits(sentence, company, other_companies, rng):
+    """List every possible (error_type, start, end, replacement) edit in the sentence."""
     edits = []
     for m in YEAR.finditer(sentence):
         new = str(int(m.group()) + rng.choice([-2, -1, 1, 2]))
@@ -50,6 +62,7 @@ def candidate_edits(sentence, company, other_companies, rng):
         new = format_like(m.group(1), max(0.1, old + delta))
         if new != m.group(1):
             edits.append(("percent_change", m.start(1), m.end(1), new))
+    # percentages were already handled above, and years are handled by year_shift
     percent_starts = {m.start(1) for m in PERCENT.finditer(sentence)}
     for m in NUMBER.finditer(sentence):
         if YEAR.fullmatch(m.group().lstrip("$")) or m.start() in percent_starts:
@@ -67,12 +80,15 @@ def candidate_edits(sentence, company, other_companies, rng):
 
 
 def make_example(sentence, context, company, other_companies, rng):
+    """Apply one random edit and return (edited sentence, labelled span), or None if no valid edit exists."""
+    # drop edits whose new value is printed elsewhere on the page, so the label is never wrong
     edits = [e for e in candidate_edits(sentence, company, other_companies, rng) if e[3] not in context]
     if not edits:
         return None
     by_type = {}
     for e in edits:
         by_type.setdefault(e[0], []).append(e)
+    # pick the error type first so frequent types (numbers) do not crowd out rare ones (direction words)
     error_type = rng.choice(sorted(by_type))
     _, start, end, new = rng.choice(by_type[error_type])
     response = sentence[:start] + new + sentence[end:]
@@ -81,6 +97,10 @@ def make_example(sentence, context, company, other_companies, rng):
 
 
 def build(pages_path, questions_path, docs_path, out_path, per_doc=60, error_rate=0.5, val_frac=0.1, seed=42):
+    """Sample sentences from non-evaluation filings, plant errors in about error_rate of them, and write the dataset.
+
+    The validation split holds out whole companies.
+    """
     rng = random.Random(seed)
     eval_docs = {q["doc_name"] for q in read_jsonl(questions_path)}
     company_of = {d["doc_name"]: d["company"] for d in read_jsonl(docs_path)}

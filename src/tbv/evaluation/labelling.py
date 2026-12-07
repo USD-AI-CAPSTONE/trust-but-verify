@@ -1,3 +1,8 @@
+"""Labelling workflow for the pipeline's answers.
+
+export: write a CSV sheet and labelling guide; tool: write an HTML labelling page;
+merge: join a filled-in sheet back to the answers, turning phrases into character spans."""
+
 import argparse
 import csv
 import json
@@ -16,6 +21,7 @@ GUIDE = """Labelling guide (one row per answer):
 
 
 def export(answers_path, out_path):
+    """Write an empty labelling sheet (CSV) plus the labelling guide next to it."""
     rows = read_jsonl(answers_path)
     with open(out_path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=COLUMNS)
@@ -27,9 +33,11 @@ def export(answers_path, out_path):
 
 
 def tool(answers_path, out_path):
+    """Write a self-contained HTML page for labelling, with the answers embedded as JSON."""
     rows = [{"id": r["financebench_id"], "doc": r["doc_name"].replace("_", " "), "question": r["question"], "response": r["response"], "context": r["context"]}
             for r in read_jsonl(answers_path)]
     template = (Path(__file__).parent / "labelling_tool.html").read_text()
+    # escape "</" so answer text cannot close the <script> tag it is embedded in
     data = json.dumps(rows).replace("</", "<\\/")
     Path(out_path).write_text(template.replace("/*DATA*/null", data))
     print(f"{len(rows)} answers -> {out_path}")
@@ -46,6 +54,7 @@ def load_labels(answers_path, labels_path):
             if verdict not in VERDICTS:
                 problems.append((lab["financebench_id"], f"verdict '{lab['verdict']}'"))
             spans = []
+            # the HTML tool saves character offsets; the CSV route gives phrases that are located in the response
             offsets = json.loads(lab.get("spans") or "[]")
             for start, end in offsets:
                 spans.append({"start": start, "end": end, "label_type": "human", "text": r["response"][start:end]})

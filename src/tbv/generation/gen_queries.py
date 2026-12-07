@@ -1,3 +1,9 @@
+"""Generate question/answer pairs from filing chunks (outside the evaluation set) to train the retriever.
+
+Resumable: chunks already in --out are skipped, and --shard/--num-shards split the work across GPUs.
+
+Usage: python -m tbv.generation.gen_queries --out data/processed/retriever_train_queries.jsonl"""
+
 import argparse
 import json
 import random
@@ -19,6 +25,7 @@ Reply with only a JSON list: [{{"question": "...", "answer": "..."}}]"""
 
 
 def pick_chunks(chunks, eval_docs, per_doc, min_numbers, seed):
+    """Sample up to per_doc number-rich chunks from each filing that is not in the evaluation set."""
     rng = random.Random(seed)
     by_doc = {}
     for c in chunks:
@@ -31,11 +38,13 @@ def pick_chunks(chunks, eval_docs, per_doc, min_numbers, seed):
 
 
 def usable(item, company):
+    """Keep questions that name the company and have a real answer."""
     q, a = item["question"].lower(), item["answer"].lower()
     return company.split()[0].lower() in q and not any(w in a for w in ("not provided", "not available", "not mentioned"))
 
 
 def parse(reply):
+    """Extract the JSON list of {question, answer} items from a model reply; malformed replies give []."""
     match = re.search(r"\[.*\]", reply, re.S)
     try:
         items = json.loads(match.group()) if match else []

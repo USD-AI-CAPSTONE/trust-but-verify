@@ -1,3 +1,7 @@
+"""Score a trained checker (or the number_match rule) on span-labelled data, and save its predictions.
+
+Usage: python -m tbv.checker.evaluate --model models/checker_stage2/final --data labelled.jsonl --split all --out results/...json"""
+
 import argparse
 import json
 from pathlib import Path
@@ -38,6 +42,7 @@ def model_probs(model_dir, rows, max_length, batch_size):
     out = []
     for i in range(0, len(rows), batch_size):
         part = rows[i:i + batch_size]
+        # same pairing and truncation as in training: context first, response second, context truncated
         enc = tokenizer([r["context"] for r in part], [r["response"] for r in part], truncation="only_first",
                         max_length=max_length, return_offsets_mapping=True, padding=True, return_tensors="pt")
         offsets = enc.pop("offset_mapping").tolist()
@@ -85,6 +90,7 @@ def main():
     if args.model == "number_match":
         metrics = {"-": score(tokenizer, rows, predictions["-"], args.max_length)}
     else:
+        # threshold the stored probabilities directly instead of re-encoding the spans for each threshold
         gold = pad([encode(tokenizer, r, args.max_length)["labels"] for r in rows], IGNORE)
         tok = pad([p["probs"] for p in probs], 0.0)[:, :gold.shape[1]]
         metrics = {str(t): token_metrics((tok >= t).astype(int), gold) for t in args.thresholds}

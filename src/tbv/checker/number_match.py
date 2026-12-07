@@ -1,3 +1,7 @@
+"""Rule-based baseline checker: flag every number in the answer that does not appear in the context.
+
+Usage: python -m tbv.checker.number_match --data data/processed/synthetic_finance.jsonl --split val"""
+
 import argparse
 import json
 import re
@@ -8,6 +12,7 @@ from transformers import AutoTokenizer
 from tbv.checker.train import encode, token_metrics
 from tbv.io import read_jsonl
 
+# a number with optional $, thousands separators, decimals and a unit word (percent, million, ...)
 NUMBER = re.compile(r"(?<![\w.])\$?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(%|percent|thousand|million|billion|trillion)?", re.I)
 SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
 
@@ -24,13 +29,16 @@ def supported(value, scale, context_values):
     """A number is supported if it matches a context number at the same or a different scale, to the precision shown."""
     target = value * scale
     for v, s in context_values:
+        # also try other scales, so "$1.58 billion" matches "1,577" stated in millions
         for alt in {s, 1.0, 1e3, 1e6, 1e9}:
+            # 0.5% tolerance allows for rounding in the answer
             if abs(v * alt - target) <= max(abs(target) * 0.005, 1e-9):
                 return True
     return False
 
 
 def predict(context, response):
+    """Character spans of numbers in the response that no context number supports."""
     context_values = {(v, s) for _, _, v, s in numbers(context)}
     return [{"start": a, "end": b} for a, b, v, s in numbers(response) if not supported(v, s, context_values)]
 

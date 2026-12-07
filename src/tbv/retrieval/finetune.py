@@ -1,3 +1,10 @@
+"""Fine-tune the dense retriever on generated questions with mined hard negatives.
+
+Validation uses questions from held-out companies. This experiment did not improve FinanceBench
+retrieval, so the pipeline keeps the off-the-shelf model (report Section 5.2).
+
+Usage: python -m tbv.retrieval.finetune --negatives same_company,same_sector,same_filing"""
+
 import argparse
 import json
 import math
@@ -28,6 +35,7 @@ def answer_keys(answer):
 
 
 def contains_answer(text, keys):
+    """True if any answer key appears in the text (ignoring commas and case)."""
     flat = text.replace(",", "").lower()
     return any(k in flat for k in keys)
 
@@ -51,12 +59,14 @@ def mine_negatives(queries, chunks, emb, model, info, kinds=KINDS, reranker=None
         for q, cand in zip(queries[s:s + batch], top_idx):
             pos = index[q["chunk_id"]]
             keys = answer_keys(q["answer"])
+            # never use the positive page itself, or any chunk that seems to contain the answer, as a negative
             ok = [i for i in cand if not (doc[i] == doc[pos] and page[i] == page[pos])
                   and not contains_answer(chunks[i]["text"], keys)]
             if reranker is not None:
                 ok = ok[:30]
                 probs = reranker.predict([(q["question"], chunks[i]["text"]) for i in [pos] + ok], batch_size=32,
                                          show_progress_bar=False).clip(1e-6, 1 - 1e-6)
+                # convert probabilities back to logits so the margin is on the cross-encoder's own scale
                 scores = np.log(probs / (1 - probs))
                 ok = [i for i, sc in zip(ok, scores[1:]) if sc < scores[0] - margin]
             rule = {
@@ -67,6 +77,7 @@ def mine_negatives(queries, chunks, emb, model, info, kinds=KINDS, reranker=None
             picks = {k: next((i for i in ok if rule[k](i)), None) for k in kinds}
             fallback = iter(i for i in ok if doc[i] != doc[pos] and i not in picks.values())
             negs = [p if p is not None else next(fallback, None) for p in picks.values()]
+            # every training row needs the same number of negatives
             if None in negs:
                 continue
             rows.append({"anchor": BGE_QUERY_PREFIX + q["question"], "positive": chunks[pos]["text"],
@@ -103,6 +114,7 @@ def main():
     model = load_model(args.model)
     emb = embed_chunks(model, chunks, args.emb)
 
+    # hold out whole companies so validation measures transfer to unseen filings
     companies = sorted({q["company"] for q in queries})
     val_companies = set(random.Random(args.seed).sample(companies, max(1, round(len(companies) * args.val_frac))))
     train_q = [q for q in queries if q["company"] not in val_companies]
@@ -140,6 +152,7 @@ def main():
         warmup_steps=math.ceil(math.ceil(len(rows) / args.batch_size) * args.epochs * 0.1), weight_decay=0.01, fp16=torch.cuda.is_available(), batch_sampler=BatchSamplers.NO_DUPLICATES,
         eval_strategy="epoch", save_strategy="epoch", save_total_limit=1, load_best_model_at_end=True,
         metric_for_best_model="eval_val_cosine_accuracy@10", logging_steps=20, report_to="none", seed=args.seed)
+    # cached MNRL gives large effective batches (more in-batch negatives) within GPU memory
     loss = CachedMultipleNegativesRankingLoss(model, scale=20.0, mini_batch_size=args.mini_batch_size)
     trainer = SentenceTransformerTrainer(model=model, args=training_args, train_dataset=train, loss=loss, evaluator=evaluator)
     trainer.train()

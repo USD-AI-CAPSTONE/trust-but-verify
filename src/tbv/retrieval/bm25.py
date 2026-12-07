@@ -1,3 +1,7 @@
+"""BM25 keyword retrieval baseline over filing chunks.
+
+Usage: python -m tbv.retrieval.bm25 --scope shared|doc"""
+
 import argparse
 import json
 import re
@@ -11,11 +15,14 @@ TOKEN = re.compile(r"[a-z0-9]+(?:\.[0-9]+)?")
 
 
 def tokenize(text):
+    """Lower-case word and number tokens; thousands separators are removed so 1,577 matches 1577."""
     text = re.sub(r"(?<=\d),(?=\d{3})", "", text.lower())
     return TOKEN.findall(text)
 
 
 class BM25Retriever:
+    """BM25 index over a list of chunks."""
+
     def __init__(self, chunks):
         self.chunks = chunks
         self.index = BM25Okapi([tokenize(c["text"]) for c in chunks])
@@ -31,6 +38,7 @@ class BM25Retriever:
 
 
 def retrieve(questions, chunks, scope="shared", k=20):
+    """Top-k chunks per question, searching every filing (shared) or only the question's own filing (doc)."""
     if scope == "shared":
         retrievers = {None: BM25Retriever(chunks)}
     else:

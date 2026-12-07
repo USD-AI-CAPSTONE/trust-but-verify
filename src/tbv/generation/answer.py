@@ -1,3 +1,7 @@
+"""Answer FinanceBench questions from the top retrieved chunks with the generator LLM.
+
+Usage: python -m tbv.generation.answer --run reranked.jsonl --out answers.jsonl"""
+
 import argparse
 import json
 from pathlib import Path
@@ -12,6 +16,7 @@ SYSTEM = ("You are a financial analyst answering questions about SEC filings. An
 
 
 def build_context(hits, text, k=5):
+    """Join the top-k chunks, each headed by [doc_name, p. N] (1-based page) so the model can cite it."""
     return "\n\n".join(f"[{h['doc_name']}, p. {h['page'] + 1}]\n{text[h['chunk_id']]}" for h in hits[:k])
 
 

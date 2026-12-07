@@ -1,8 +1,12 @@
+"""Retrieval metrics: rank of the first chunk on a gold evidence page, recall@k and MRR."""
+
 def gold_pages(question):
+    """Set of (doc_name, page) pairs holding the question's gold evidence."""
     return {(e["doc_name"], e["evidence_page_num"]) for e in question["evidence"]}
 
 
 def first_hit_rank(hits, gold):
+    """1-based rank of the first hit on a gold page, or None if no hit is."""
     for rank, hit in enumerate(hits, start=1):
         if (hit["doc_name"], hit["page"]) in gold:
             return rank

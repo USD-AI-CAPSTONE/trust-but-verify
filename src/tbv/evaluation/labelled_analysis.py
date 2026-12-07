@@ -1,3 +1,9 @@
+"""Analyse checkers on the labelled pipeline answers (report Section 5.5).
+
+Reports flag rates per verdict, how many unsupported numbers each checker catches (split into numbers
+that appear elsewhere in the context and numbers absent from it), example-level F1, and a paired
+bootstrap of the F1 difference between two checkers."""
+
 import argparse
 import json
 import random
@@ -9,14 +15,17 @@ NUMBER = re.compile(r"\d[\d,]*\.?\d*")
 
 
 def numbers(text):
+    """All numbers in the text, with thousands separators removed."""
     return [n.replace(",", "") for n in NUMBER.findall(text)]
 
 
 def overlaps(a, b):
+    """True if two character spans overlap."""
     return a["start"] < b["end"] and b["start"] < a["end"]
 
 
 def example_f1(ids, labels, flagged):
+    """F1 of answer-level flags against hallucinated labels, over the given ids (repeats allowed)."""
     tp = sum(flagged[i] and labels[i] for i in ids)
     fp = sum(flagged[i] and not labels[i] for i in ids)
     fn = sum(labels[i] and not flagged[i] for i in ids)
@@ -39,6 +48,7 @@ def analyse(rows, predictions):
                 found = numbers(span["text"])
                 if not found:
                     continue
+                # in_context: real numbers attached to the wrong item or year; absent: numbers not in the context at all
                 kind = "in_context" if all(n in context for n in found) else "absent"
                 caught[kind][0] += 1
                 caught[kind][1] += any(overlaps(span, p) for p in pred[i])
