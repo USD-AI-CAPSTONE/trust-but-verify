@@ -4,6 +4,16 @@ AAI-590 Capstone, University of San Diego. Team: Kiran Joseph, Paul Ittoopunny, 
 
 A retrieval-augmented assistant that answers questions about SEC 10-K / 10-Q filings with page citations, and a fine-tuned token-level fact-checker that flags answer spans (especially numbers) not supported by the retrieved filing text.
 
+## For the instructor: where to find each submission item
+
+| Required item | Location in this repository |
+|---|---|
+| `.py` files for all raw Python code | [`src/tbv/`](src/tbv) (19 modules: data, retrieval, generation, checker, evaluation) and [`demo/app.py`](demo/app.py). Each file starts with a docstring describing what it does and how to run it. |
+| `.pdf` files for all Jupyter notebook work | [`report/notebooks_pdf/`](report/notebooks_pdf) (15 PDFs: the 6 analysis notebooks in `notebooks/` and the 9 GPU notebooks in `colab/` and `kaggle/`) |
+| Original notebooks | [`notebooks/`](notebooks), [`colab/`](colab), [`kaggle/`](kaggle) |
+| Results behind every number in the report | [`results/`](results) |
+| List of files with descriptions | [Files](#files) section below |
+
 ## Pipeline
 
 ```
